@@ -380,4 +380,12 @@ document.addEventListener("submit",async e=>{
 if(token){
  startApp().catch(error=>{
   token="";
-  sessionStorage.removeItem("gfs_admin_t
+  sessionStorage.removeItem("gfs_admin_token");
+showLogin("Sesi tidak valid. Silakan login kembali.");
+});
+}else{
+ showLogin();
+}
+</script>
+</body>
+</html>
