@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c0e">
+<title>Global Fiction State</title>
+<meta name="description" content="Global Fiction State — A World of Fictional Nations">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0c0e;--panel:#121417;--gold:#d6b36b;--text:#f3f0e8;--muted:#999b9e;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.6}
+a{text-decoration:none;color:inherit}
+.container{width:min(1160px,calc(100% - 44px));margin:auto}
+header{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;position:sticky;top:0;z-index:20;background:rgba(11,12,14,.95);backdrop-filter:blur(16px)}
+.nav{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px}
+.logo img{width:42px;height:42px;object-fit:contain}
+.logo-mark{width:42px;height:42px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif}
+.logo strong{font-size:13px;letter-spacing:1.5px}
+.logo small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}
+.navlinks{display:flex;align-items:center;gap:30px;font-size:12px;color:#c4c2bc}
+.navlinks a:hover{color:var(--gold)}
+.nav-cta{padding:10px 17px;border:1px solid var(--gold);color:var(--gold)}
+.menu{display:none;background:none;color:white;border:1px solid var(--line);padding:8px 12px;border-radius:5px}
+.hero{min-height:620px;display:flex;align-items:center;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero:before{content:"";position:absolute;width:650px;height:650px;border-radius:50%;right:-120px;top:-100px;background:radial-gradient(circle,rgba(183,142,67,.16),transparent 68%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:50px;padding:70px 0}
+.eyebrow{display:flex;align-items:center;gap:12px;color:var(--gold);font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-bottom:25px}
+.eyebrow:before{content:"";width:35px;height:1px;background:var(--gold)}
+h1,h2,h3{font-family:'Playfair Display',serif;font-weight:500}
+.hero h1{font-size:clamp(42px,6vw,76px);line-height:1.08;letter-spacing:-1.7px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero-desc{max-width:510px;color:var(--muted);font-size:14px;line-height:1.9;margin:25px 0 30px}
+.buttons{display:flex;gap:12px;flex-wrap:wrap}
+.btn-gold{display:inline-flex;align-items:center;gap:12px;background:var(--gold);color:#17140e;padding:14px 22px;font-size:12px;font-weight:700;border-radius:3px;transition:.2s}
+.btn-gold:hover{background:#f0d69b;transform:translateY(-2px)}
+.btn-outline{display:inline-flex;align-items:center;border:1px solid #46413a;color:#eee;padding:13px 21px;font-size:12px;border-radius:3px}
+.hero-visual{min-height:390px;display:flex;align-items:center;justify-content:center;position:relative}
+.seal{width:min(350px,85%);aspect-ratio:1;border:1px solid rgba(214,179,107,.35);border-radius:50%;display:grid;place-items:center;position:relative}
+.seal:before,.seal:after{content:"";position:absolute;border:1px solid rgba(214,179,107,.17);border-radius:50%}
+.seal:before{inset:17px}.seal:after{inset:35px}
+.seal-inner{text-align:center;z-index:1}
+.seal-inner img{width:120px;height:120px;object-fit:contain;margin-bottom:15px}
+.seal-inner strong{display:block;font-family:'Playfair Display',serif;font-size:30px;letter-spacing:4px;color:var(--gold)}
+.seal-inner small{display:block;font-size:9px;letter-spacing:3px;color:#aaa;margin-top:7px}
+.orbit{position:absolute;width:10px;height:10px;background:var(--gold);border-radius:50%;box-shadow:0 0 20px var(--gold)}
+.orbit.one{top:55px;left:72px}.orbit.two{bottom:65px;right:55px;width:6px;height:6px}
+.stats{border-bottom:1px solid var(--line);background:#0e1012}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);padding:26px 0}
+.stat{text-align:center;border-right:1px solid var(--line)}
+.stat:last-child{border:0}
+.stat strong{font-family:'Playfair Display',serif;font-size:25px;color:var(--gold);font-weight:500}
+.stat span{display:block;font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:4px}
+section.content-section{padding:95px 0}
+.section-head{max-width:650px;margin-bottom:38px}
+.section-head .eyebrow{margin-bottom:15px}
+.section-head h2{font-size:clamp(30px,4vw,45px);line-height:1.2}
+.section-head p{color:var(--muted);font-size:13px;margin-top:14px;line-height:1.9}
+.about-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:55px;align-items:start}
+.about-card{border:1px solid var(--line);background:var(--panel);padding:28px;min-height:230px}
+.about-card .number{font-family:'Playfair Display',serif;color:var(--gold);font-size:38px}
+.about-card h3{font-size:23px;margin:15px 0 10px}
+.about-card p,.about-text{color:var(--muted);font-size:13px;line-height:1.9}
+.about-text p+p{margin-top:16px}
+.founder-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.founder-card{background:var(--panel);border:1px solid var(--line);padding:25px;min-height:155px}
+.founder-card .index{font-size:10px;letter-spacing:2px;color:var(--gold)}
+.founder-card h3{font-size:22px;margin-top:19px}
+.founder-card p{font-size:11px;color:var(--muted);margin-top:5px}
+.timeline{border-left:1px solid rgba(214,179,107,.45);margin-left:8px;padding-left:28px;display:grid;gap:25px}
+.timeline-item{position:relative;padding:20px;background:var(--panel);border:1px solid var(--line)}
+.timeline-item:before{content:"";position:absolute;width:9px;height:9px;background:var(--gold);border-radius:50%;left:-34px;top:25px}
+.timeline-item .year{color:var(--gold);font-size:11px;letter-spacing:2px}
+.timeline-item h3{font-size:21px;margin:7px 0}
+.timeline-item p{color:var(--muted);font-size:12px;line-height:1.8}
+.news-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.news-card{background:var(--panel);border:1px solid var(--line);padding:24px}
+.news-card small{color:var(--gold);font-size:10px;letter-spacing:1px}
+.news-card h3{font-size:22px;margin:12px 0}
+.news-card p{font-size:12px;color:var(--muted);line-height:1.8;white-space:pre-line}
+.join{padding:75px 0;background:linear-gradient(110deg,#211b11,#121315 65%);border-block:1px solid rgba(214,179,107,.2)}
+.join-inner{display:flex;justify-content:space-between;align-items:center;gap:30px}
+.join h2{font-size:clamp(30px,4vw,43px)}
+.join p{font-size:12px;color:var(--muted);margin-top:10px}
+footer{padding:35px 0}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.footer-inner p{font-size:10px;color:var(--muted)}
+.footer-links{display:flex;gap:20px;font-size:11px;color:var(--muted)}
+.empty{color:var(--muted);font-size:12px;padding:20px 0}
+@media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:20px;padding:70px 0 40px}.hero-visual{min-height:300px}.seal{width:270px}.seal-inner img{width:90px;height:90px}.about-grid{grid-template-columns:1fr;gap:20px}.founder-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){header{height:68px}.menu{display:block}.navlinks{display:none;position:absolute;top:67px;left:0;right:0;background:#101215;padding:20px 24px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:18px}.navlinks.open{display:flex}.hero-grid{padding-top:65px}.hero h1{font-size:47px}.hero-visual{min-height:265px}.stats-grid{padding:20px 0}.stat strong{font-size:21px}.stat span{font-size:8px}section.content-section{padding:70px 0}.founder-grid,.news-grid{grid-template-columns:1fr}.join-inner{align-items:flex-start;flex-direction:column}.footer-inner{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+ <div class="container nav">
+  <a href="#" class="logo">
+   <img id="navLogo" alt="GFS" style="display:none">
+   <div class="logo-mark" id="navMark">GFS</div>
+   <div><strong>GLOBAL FICTION STATE</strong><small>FICTIONAL NATIONS COMMUNITY</small></div>
+  </a>
+  <button class="menu" id="menuButton">☰</button>
+  <nav class="navlinks" id="navLinks">
+   <a href="#about">Tentang</a><a href="#founders">Founder</a><a href="#timeline">Timeline</a><a href="#news">Pengumuman</a>
+   <a class="nav-cta" id="navJoin" href="https://chat.whatsapp.com/LsOv7AgEWMSGbxc0HPKWeY?s=cl&p=a&iam=2" target="_blank" rel="noopener">Bergabung ↗</a>
+  </nav>
+ </div>
+</header>
+<main>
+<section class="hero">
+ <div class="container hero-grid">
+  <div>
+   <div class="eyebrow">A World Beyond Reality</div>
+   <h1 id="heroTitle">A New World.<br><em>Our Own History.</em></h1>
+   <p class="hero-desc" id="heroDesc">Global Fiction State adalah ruang bagi para pencipta dunia fiksi untuk membangun negara, menyusun sejarah, dan mengembangkan kehidupan internasional melalui Nation Roleplay.</p>
+   <div class="buttons">
+    <a class="btn-gold" id="heroJoin" href="https://chat.whatsapp.com/LsOv7AgEWMSGbxc0HPKWeY?s=cl&p=a&iam=2" target="_blank" rel="noopener">Gabung Komunitas ↗</a>
+    <a class="btn-outline" href="#about">Jelajahi GFS ↓</a>
+   </div>
+  </div>
+  <div class="hero-visual"><div class="seal"><span class="orbit one"></span><span class="orbit two"></span><div class="seal-inner"><img id="heroLogo" alt="GFS Emblem" style="display:none"><strong id="heroMark">GFS</strong><small>GLOBAL FICTION STATE</small></div></div></div>
+ </div>
+</section>
+<div class="stats"><div class="container stats-grid"><div class="stat"><strong>01</strong><span>ONE COMMUNITY</span></div><div class="stat"><strong>∞</strong><span>UNLIMITED WORLDS</span></div><div class="stat"><strong>RP</strong><span>NATION ROLEPLAY</span></div></div></div>
+<section class="content-section" id="about"><div class="container"><div class="section-head"><div class="eyebrow">Discover Our Community</div><h2>Lebih dari sekadar sebuah komunitas.</h2><p>Tempat ide berkembang menjadi dunia, dan setiap anggota memiliki ruang untuk menciptakan kisahnya sendiri.</p></div><div class="about-grid"><div class="about-card"><div class="number">GFS.</div><h3 id="aboutTitle">Global Fiction State</h3><p>Nation Roleplay Community</p></div><div class="about-text" id="aboutText"><p>Global Fiction State merupakan komunitas yang berfokus pada dunia fiksi dan Nation Roleplay.</p><p>Di dalamnya, anggota dapat membangun negara, mengembangkan pemerintahan, menjalankan diplomasi, serta menciptakan sejarah dalam satu dunia bersama.</p></div></div></div></section>
+<section class="content-section" id="founders" style="background:#0e1012;border-block:1px solid var(--line)"><div class="container"><div class="section-head"><div class="eyebrow">The Beginning</div><h2>Orang-orang di balik GFS.</h2><p>Para pendiri yang menjadi bagian dari awal perjalanan Global Fiction State.</p></div><div class="founder-grid" id="founderGrid"><article class="founder-card"><span class="index">FOUNDER 01</span><h3>Chris</h3><p>Founder</p></article></div></div></section>
+<section class="content-section" id="timeline"><div class="container"><div class="section-head"><div class="eyebrow">Our Journey</div><h2>Perjalanan GFS.</h2><p>Catatan perjalanan dan perkembangan komunitas dari waktu ke waktu.</p></div><div class="timeline" id="timelineList"><div class="empty">Timeline akan ditampilkan di sini.</div></div></div></section>
+<section class="content-section" id="news" style="background:#0e1012;border-top:1px solid var(--line)"><div class="container"><div class="section-head"><div class="eyebrow">Latest Information</div><h2>Informasi & pengumuman.</h2><p>Ikuti informasi terbaru mengenai kegiatan dan perkembangan komunitas GFS.</p></div><div class="news-grid" id="newsList"><div class="empty">Belum ada pengumuman terbaru.</div></div></div></section>
+<section class="join"><div class="container join-inner"><div><div class="eyebrow">Your Story Starts Here</div><h2>Jadilah bagian dari dunia ini.</h2><p>Bergabunglah bersama Global Fiction State dan mulai bangun kisahmu.</p></div><a class="btn-gold" id="bottomJoin" href="https://chat.whatsapp.com/LsOv7AgEWMSGbxc0HPKWeY?s=cl&p=a&iam=2" target="_blank" rel="noopener">Bergabung dengan GFS ↗</a></div></section>
+</main>
+<footer><div class="container footer-inner"><div class="logo"><div class="logo-mark">GFS</div><div><strong>GLOBAL FICTION STATE</strong><small>FICTIONAL NATIONS COMMUNITY</small></div></div><p>© <span id="year"></span> Global Fiction State. All rights reserved.</p><div class="footer-links"><a href="#about">Tentang</a><a href="#timeline">Timeline</a><a href="#news">Informasi</a></div></div></footer>
+
+<script>
+const SUPABASE_URL="https://atqnjybtwsyrchxscofv.supabase.co";
+const SUPABASE_KEY="sb_publishable_5ScjrvvK5vLMduRLP40YJg_QI1KO6Dd";
+const DEFAULT_WHATSAPP="https://chat.whatsapp.com/LsOv7AgEWMSGbxc0HPKWeY?s=cl&p=a&iam=2";
+
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("year").textContent=new Date().getFullYear();
+$("menuButton").addEventListener("click",()=>$("navLinks").classList.toggle("open"));
+document.querySelectorAll("#navLinks a").forEach(a=>a.addEventListener("click",()=>$("navLinks").classList.remove("open")));
+
+function setLogo(url){
+ if(!url)return;
+ ["navLogo","heroLogo"].forEach(id=>{
+  const img=$(id);
+  img.src=url;
+  img.style.display="block";
+ });
+ $("navMark").style.display="none";
+ $("heroMark").style.display="none";
+}
+
+async function startWebsite(){
+ if(!window.supabase || typeof window.supabase.createClient!=="function"){
+  console.error("Supabase library gagal dimuat.");
+  return;
+ }
+
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+ async function loadSettings(){
+  const {data,error}=await db.from("site_settings").select("*").limit(1).maybeSingle();
+  if(error){console.error("Settings:",error.message);return}
+  if(!data)return;
+  document.title=(data.site_name||"Global Fiction State")+" — Official Website";
+  $("heroTitle").innerHTML=esc(data.site_name||"Global Fiction State")+"<br><em>Our Own History.</em>";
+  if(data.tagline)$("heroDesc").textContent=data.tagline;
+  const link=data.whatsapp_url||DEFAULT_WHATSAPP;
+  ["navJoin","heroJoin","bottomJoin"].forEach(id=>$(id).href=link);
+  if(data.logo_url)setLogo(data.logo_url);
+  if(data.favicon_url){
+   let icon=document.querySelector('link[rel="icon"]');
+   if(!icon){icon=document.createElement("link");icon.rel="icon";document.head.appendChild(icon)}
+   icon.href=data.favicon_url;
+  }
+ }
+
+ async function loadContent(){
+  const {data,error}=await db.from("site_content").select("*").eq("is_published",true);
+  if(error){console.error("Content:",error.message);return}
+  if(!data)return;
+  const history=data.find(x=>x.section==="history");
+  if(history){
+   $("aboutTitle").textContent=history.title||"Tentang GFS";
+   $("aboutText").innerHTML=`<p>${esc(history.content).replace(/\n/g,"<br>")}</p>`;
+  }
+  const founders=data.filter(x=>x.section==="founder");
+  if(founders.length){
+   $("founderGrid").innerHTML=founders.map((x,i)=>`
+    <article class="founder-card">
+     <span class="index">FOUNDER ${String(i+1).padStart(2,"0")}</span>
+     <h3>${esc(x.title)}</h3><p>${esc(x.content)}</p>
+    </article>`).join("");
+  }
+ }
+
+ async function loadTimeline(){
+  const {data,error}=await db.from("timeline").select("*").eq("is_published",true).order("year",{ascending:true});
+  if(error){console.error("Timeline:",error.message);return}
+  if(data?.length){
+   $("timelineList").innerHTML=data.map(x=>`
+    <article class="timeline-item"><span class="year">${esc(x.year)}</span>
+    <h3>${esc(x.title)}</h3><p>${esc(x.description)}</p></article>`).join("");
+  }
+ }
+
+ async function loadNews(){
+  const {data,error}=await db.from("news").select("*").eq("is_published",true).order("created_at",{ascending:false});
+  if(error){console.error("News:",error.message);return}
+  if(data?.length){
+   $("newsList").innerHTML=data.map(x=>`
+    <article class="news-card"><small>GFS INFORMATION</small>
+    <h3>${esc(x.title)}</h3><p>${esc(x.content)}</p></article>`).join("");
+  }
+ }
+
+ await Promise.allSettled([loadSettings(),loadContent(),loadTimeline(),loadNews()]);
+}
+
+function loadSupabaseLibrary(){
+ const script=document.createElement("script");
+ script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+ script.onload=()=>startWebsite();
+ script.onerror=()=>{
+  console.error("Tidak dapat memuat library Supabase.");
+ };
+ document.head.appendChild(script);
+}
+
+loadSupabaseLibrary();
+</script>
+</body>
+                                                                                               </html>
+                                                                                               
