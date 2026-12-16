@@ -27,6 +27,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--gold)}
 textarea{min-height:125px;resize:vertical;line-height:1.6}
 .btn{border:0;border-radius:8px;padding:12px 17px;background:var(--gold);color:#17130c;font-weight:700;font-size:12px}
 .btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.full{width:100%;padding:14px}
 .btn.secondary{background:#22252b;color:#eee;border:1px solid #34383f}
 .btn.danger{background:#512c2c;color:#ffdddd}
@@ -71,15 +72,15 @@ textarea{min-height:125px;resize:vertical;line-height:1.6}
 .notice{border:1px solid #51452e;background:#211c13;color:#d9c28d;padding:13px;border-radius:8px;font-size:11px;line-height:1.7;margin-bottom:18px}
 .mobile-menu{display:none;background:none;border:1px solid var(--line);color:white;border-radius:6px;padding:8px 11px}
 @media(max-width:760px){
- .sidebar{position:fixed;z-index:5;left:-260px;top:0;bottom:0;transition:.25s;width:245px;box-shadow:15px 0 40px #0008}
- .sidebar.open{left:0}
- .mobile-menu{display:block}
- .topbar{padding:0 17px;height:62px}
- .content{padding:23px 16px}
- .cards{grid-template-columns:1fr 1fr}
- .form-grid{grid-template-columns:1fr}
- .form-grid .wide{grid-column:auto}
- .page-head h1{font-size:22px}
+.sidebar{position:fixed;z-index:5;left:-260px;top:0;bottom:0;transition:.25s;width:245px;box-shadow:15px 0 40px #0008}
+.sidebar.open{left:0}
+.mobile-menu{display:block}
+.topbar{padding:0 17px;height:62px}
+.content{padding:23px 16px}
+.cards{grid-template-columns:1fr 1fr}
+.form-grid{grid-template-columns:1fr}
+.form-grid .wide{grid-column:auto}
+.page-head h1{font-size:22px}
 }
 @media(max-width:420px){.cards{grid-template-columns:1fr}.login-card{padding:25px}}
 </style>
@@ -87,304 +88,366 @@ textarea{min-height:125px;resize:vertical;line-height:1.6}
 <body>
 
 <section class="login" id="loginScreen">
- <div class="login-card">
-  <div class="brand">
-   <div class="brand-mark">GFS</div>
-   <div><strong>GLOBAL FICTION STATE</strong><small>ADMINISTRATION PORTAL</small></div>
-  </div>
-  <h1>Admin Access</h1>
-  <p class="sub">Masuk menggunakan kata sandi administrator untuk mengelola website GFS.</p>
-  <form id="loginForm">
-   <div class="field">
-    <label>KATA SANDI ADMIN</label>
-    <input id="password" type="password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
-   </div>
-   <button class="btn full" id="loginButton">Masuk ke Portal →</button>
-  </form>
-  <div class="status" id="loginStatus"></div>
- </div>
+<div class="login-card">
+<div class="brand">
+<div class="brand-mark">GFS</div>
+<div><strong>GLOBAL FICTION STATE</strong><small>ADMINISTRATION PORTAL</small></div>
+</div>
+<h1>Admin Access</h1>
+<p class="sub">Masuk menggunakan kata sandi administrator untuk mengelola website GFS.</p>
+<form id="loginForm">
+<div class="field">
+<label>KATA SANDI ADMIN</label>
+<input id="password" type="password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
+</div>
+<button class="btn full" id="loginButton" type="submit">Masuk ke Portal →</button>
+</form>
+<div class="status" id="loginStatus"></div>
+</div>
 </section>
 
 <div class="layout hidden" id="app">
- <aside class="sidebar" id="sidebar">
-  <div class="side-brand">
-   <div class="brand-mark">GFS</div>
-   <div><strong>GFS PORTAL</strong><small>ADMINISTRATION</small></div>
-  </div>
-  <div class="nav-label">WORKSPACE</div>
-  <nav class="nav">
-   <button class="active" data-page="overview"><span>◈</span> Overview</button>
-   <button data-page="settings"><span>⚙</span> Pengaturan Website</button>
-   <button data-page="identity"><span>◇</span> Logo & Identitas</button>
-   <button data-page="history"><span>▤</span> Sejarah & Founder</button>
-   <button data-page="timeline"><span>◷</span> Timeline</button>
-   <button data-page="news"><span>▧</span> Pengumuman</button>
-  </nav>
-  <div class="side-bottom">
-   <p>Global Fiction State</p>
-   <button class="btn secondary full" id="logoutButton">Keluar dari Portal</button>
-  </div>
- </aside>
+<aside class="sidebar" id="sidebar">
+<div class="side-brand">
+<div class="brand-mark">GFS</div>
+<div><strong>GFS PORTAL</strong><small>ADMINISTRATION</small></div>
+</div>
+<div class="nav-label">WORKSPACE</div>
+<nav class="nav">
+<button class="active" data-page="overview"><span>◈</span> Overview</button>
+<button data-page="settings"><span>⚙</span> Pengaturan Website</button>
+<button data-page="identity"><span>◇</span> Logo & Identitas</button>
+<button data-page="history"><span>▤</span> Sejarah & Founder</button>
+<button data-page="timeline"><span>◷</span> Timeline</button>
+<button data-page="news"><span>▧</span> Pengumuman</button>
+</nav>
+<div class="side-bottom">
+<p>Global Fiction State</p>
+<button class="btn secondary full" id="logoutButton">Keluar dari Portal</button>
+</div>
+</aside>
 
- <main class="main">
-  <header class="topbar">
-   <div style="display:flex;align-items:center;gap:12px">
-    <button class="mobile-menu" id="menuButton">☰</button>
-    <strong id="topTitle">Overview</strong>
-   </div>
-   <small>GFS ADMINISTRATOR</small>
-  </header>
-  <div class="content" id="pageContent"></div>
- </main>
+<main class="main">
+<header class="topbar">
+<div style="display:flex;align-items:center;gap:12px">
+<button class="mobile-menu" id="menuButton">☰</button>
+<strong id="topTitle">Overview</strong>
+</div>
+<small>GFS ADMINISTRATOR</small>
+</header>
+<div class="content" id="pageContent"></div>
+</main>
 </div>
 
 <script>
 const SUPABASE_URL="https://atqnjybtwsyrchxscofv.supabase.co";
 const SUPABASE_KEY="sb_publishable_5ScjrvvK5vLMduRLP40YJg_QI1KO6Dd";
 const FUNCTION_URL=SUPABASE_URL+"/functions/v1/smart-handler";
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+if(!window.supabase){
+$("loginStatus").textContent="Library Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.";
+throw new Error("Supabase library tidak tersedia.");
+}
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let token=sessionStorage.getItem("gfs_admin_token")||"";
 let state={settings:null,content:[],timeline:[],news:[]};
 let currentPage="overview";
 
-const $=id=>document.getElementById(id);
-const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function headers(){
+return {
+"Content-Type":"application/json",
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer "+SUPABASE_KEY
+};
+}
+
+async function request(action,body={}){
+const response=await fetch(FUNCTION_URL,{
+method:"POST",
+headers:headers(),
+body:JSON.stringify(body)
+});
+let result;
+try{result=await response.json()}
+catch(e){throw new Error("Respons server tidak dapat dibaca.")}
+if(!response.ok||result.success===false){
+throw new Error(result.message||"Permintaan gagal ("+response.status+").");
+}
+return result;
+}
 
 async function api(action,data={}){
- const response=await fetch(FUNCTION_URL,{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({action,token,data})
- });
- const result=await response.json();
- if(!response.ok||result.success===false)throw new Error(result.message||"Permintaan gagal.");
- return result;
+return request(action,{action,token,data});
 }
 
 function showLogin(message=""){
- $("loginScreen").classList.remove("hidden");
- $("app").classList.add("hidden");
- $("loginStatus").textContent=message;
-}
-
-async function login(event){
- event.preventDefault();
- $("loginButton").disabled=true;
- $("loginStatus").textContent="Memeriksa akses...";
- try{
-  const result=await apiLogin($("password").value);
-  token=result.token;
-  sessionStorage.setItem("gfs_admin_token",token);
-  $("password").value="";
-  await startApp();
- }catch(error){$("loginStatus").textContent=error.message}
- finally{$("loginButton").disabled=false}
+$("loginScreen").classList.remove("hidden");
+$("app").classList.add("hidden");
+$("loginStatus").textContent=message;
 }
 
 async function apiLogin(password){
- const response=await fetch(FUNCTION_URL,{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({action:"login",password})
- });
- const result=await response.json();
- if(!response.ok||!result.success)throw new Error(result.message||"Login gagal.");
- return result;
+return request("login",{action:"login",password});
+}
+
+async function login(event){
+event.preventDefault();
+$("loginButton").disabled=true;
+$("loginStatus").textContent="Memeriksa akses...";
+try{
+const result=await apiLogin($("password").value);
+if(!result.token)throw new Error("Server tidak mengirim token login.");
+token=result.token;
+sessionStorage.setItem("gfs_admin_token",token);
+$("password").value="";
+await startApp();
+}catch(error){
+token="";
+sessionStorage.removeItem("gfs_admin_token");
+showLogin(error.message);
+}finally{
+$("loginButton").disabled=false;
+}
 }
 
 async function loadData(){
- const result=await api("get_admin_data");
- state.settings=result.settings||{};
- state.content=result.content||[];
- state.timeline=result.timeline||[];
- state.news=result.news||[];
+const result=await api("get_admin_data");
+state.settings=result.settings||{};
+state.content=result.content||[];
+state.timeline=result.timeline||[];
+state.news=result.news||[];
 }
 
 async function startApp(){
- const check=await api("verify");
- if(!check.valid)throw new Error("Sesi berakhir. Silakan login kembali.");
- await loadData();
- $("loginScreen").classList.add("hidden");
- $("app").classList.remove("hidden");
- render();
+const check=await api("verify");
+if(!check.valid)throw new Error("Sesi tidak valid. Silakan login kembali.");
+await loadData();
+$("loginScreen").classList.add("hidden");
+$("app").classList.remove("hidden");
+render();
 }
 
 async function logout(){
- try{await api("logout")}catch(e){}
- token="";
- sessionStorage.removeItem("gfs_admin_token");
- showLogin("Anda telah keluar.");
+try{await api("logout")}catch(e){}
+token="";
+sessionStorage.removeItem("gfs_admin_token");
+showLogin("Anda telah keluar.");
 }
 
 function pageHead(title,description,button=""){
- return `<div class="page-head"><div><h1>${title}</h1><p>${description}</p></div>${button}</div>`;
+return `<div class="page-head"><div><h1>${title}</h1><p>${description}</p></div>${button}</div>`;
 }
 
 function render(){
- const titles={overview:"Overview",settings:"Pengaturan Website",identity:"Logo & Identitas",history:"Sejarah & Founder",timeline:"Timeline",news:"Pengumuman"};
- $("topTitle").textContent=titles[currentPage];
- document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===currentPage));
- const pages={overview:overviewPage,settings:settingsPage,identity:identityPage,history:historyPage,timeline:timelinePage,news:newsPage};
- $("pageContent").innerHTML=pages[currentPage]();
+const titles={
+overview:"Overview",
+settings:"Pengaturan Website",
+identity:"Logo & Identitas",
+history:"Sejarah & Founder",
+timeline:"Timeline",
+news:"Pengumuman"
+};
+$("topTitle").textContent=titles[currentPage];
+document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===currentPage));
+const pages={
+overview:overviewPage,
+settings:settingsPage,
+identity:identityPage,
+history:historyPage,
+timeline:timelinePage,
+news:newsPage
+};
+$("pageContent").innerHTML=pages[currentPage]();
 }
 
 function overviewPage(){
- return pageHead("Dashboard","Ringkasan pengelolaan website Global Fiction State.")+
- `<div class="cards">
-  <div class="stat"><small>Konten Website</small><strong>${state.content.length}</strong></div>
-  <div class="stat"><small>Timeline</small><strong>${state.timeline.length}</strong></div>
-  <div class="stat"><small>Pengumuman</small><strong>${state.news.length}</strong></div>
- </div>
- <div class="panel"><h3>Selamat datang di GFS Admin Portal</h3><p>Kelola identitas, sejarah, founder, timeline, dan pengumuman komunitas Global Fiction State dari satu tempat.</p></div>
- <div class="panel"><h3>Status koneksi</h3><p>Backend smart-handler terhubung. Data terakhir berhasil dimuat dari Supabase.</p><div class="actions"><button class="btn" onclick="refreshData()">Muat Ulang Data</button></div></div>`;
+return pageHead("Dashboard","Ringkasan pengelolaan website Global Fiction State.")+
+`<div class="cards">
+<div class="stat"><small>Konten Website</small><strong>${state.content.length}</strong></div>
+<div class="stat"><small>Timeline</small><strong>${state.timeline.length}</strong></div>
+<div class="stat"><small>Pengumuman</small><strong>${state.news.length}</strong></div>
+</div>
+<div class="panel"><h3>Selamat datang di GFS Admin Portal</h3><p>Kelola identitas, sejarah, founder, timeline, dan pengumuman komunitas Global Fiction State dari satu tempat.</p></div>
+<div class="panel"><h3>Status koneksi</h3><p>Data terakhir berhasil dimuat dari Supabase.</p><div class="actions"><button class="btn" onclick="refreshData()">Muat Ulang Data</button></div></div>`;
 }
 
 function settingsPage(){
- const s=state.settings||{};
- return pageHead("Pengaturan Website","Atur informasi utama yang ditampilkan kepada pengunjung.")+
- `<div class="panel"><form id="settingsForm">
-  <div class="form-grid">
-   <div class="field"><label>NAMA WEBSITE</label><input name="site_name" value="${esc(s.site_name||"Global Fiction State")}" required></div>
-   <div class="field"><label>TAGLINE</label><input name="tagline" value="${esc(s.tagline||"A World of Fictional Nations")}"></div>
-   <div class="field wide"><label>LINK WHATSAPP</label><input name="whatsapp_url" value="${esc(s.whatsapp_url||"")}" placeholder="https://chat.whatsapp.com/..."></div>
-  </div>
-  <div class="actions"><button class="btn">Simpan Pengaturan</button></div>
- </form></div>`;
+const s=state.settings||{};
+return pageHead("Pengaturan Website","Atur informasi utama yang ditampilkan kepada pengunjung.")+
+`<div class="panel"><form id="settingsForm">
+<div class="form-grid">
+<div class="field"><label>NAMA WEBSITE</label><input name="site_name" value="${esc(s.site_name||"Global Fiction State")}" required></div>
+<div class="field"><label>TAGLINE</label><input name="tagline" value="${esc(s.tagline||"A World of Fictional Nations")}"></div>
+<div class="field wide"><label>LINK WHATSAPP</label><input name="whatsapp_url" value="${esc(s.whatsapp_url||"")}" placeholder="https://chat.whatsapp.com/..."></div>
+</div>
+<div class="actions"><button class="btn">Simpan Pengaturan</button></div>
+</form></div>`;
 }
 
 function identityPage(){
- const s=state.settings||{};
- return pageHead("Logo & Identitas","Atur alamat aset logo dan favicon GFS.")+
- `<div class="notice">Unggah file logo ke bucket Supabase Storage <b>gfs-assets</b> terlebih dahulu. Tempelkan URL publik file di bawah. Upload langsung dari portal akan diaktifkan setelah akses penyimpanan disiapkan.</div>
- <div class="panel"><form id="identityForm">
-  <div class="field"><label>URL LOGO</label><input name="logo_url" value="${esc(s.logo_url||"")}" placeholder="https://..."></div>
-  <div class="field"><label>URL FAVICON</label><input name="favicon_url" value="${esc(s.favicon_url||"")}" placeholder="https://..."></div>
-  <div class="actions"><button class="btn">Simpan Identitas</button></div>
- </form></div>`;
+const s=state.settings||{};
+return pageHead("Logo & Identitas","Atur alamat aset logo dan favicon GFS.")+
+`<div class="notice">Unggah file logo ke bucket Supabase Storage <b>gfs-assets</b> terlebih dahulu. Tempelkan URL publik file di bawah.</div>
+<div class="panel"><form id="identityForm">
+<div class="field"><label>URL LOGO</label><input name="logo_url" value="${esc(s.logo_url||"")}" placeholder="https://..."></div>
+<div class="field"><label>URL FAVICON</label><input name="favicon_url" value="${esc(s.favicon_url||"")}" placeholder="https://..."></div>
+<div class="actions"><button class="btn">Simpan Identitas</button></div>
+</form></div>`;
 }
 
 function historyPage(){
- const rows=state.content.filter(x=>["history","founder"].includes(x.section));
- return pageHead("Sejarah & Founder","Kelola sejarah komunitas dan informasi pendiri.",
- `<button class="btn" onclick="editContent()">+ Tambah Konten</button>`)+
- `<div class="panel"><div class="list">${rows.length?rows.map(x=>`
- <div class="item"><div><strong>${esc(x.title)}</strong><small>${esc(x.section)} · ${x.is_published?"Dipublikasikan":"Draft"}</small></div>
- <div class="item-actions"><button class="btn secondary" onclick="editContent('${esc(x.id)}')">Edit</button><button class="btn danger" onclick="deleteContent('${esc(x.id)}')">Hapus</button></div></div>`).join(""):`<div class="empty">Belum ada konten sejarah atau founder.</div>`}</div></div>`;
+const rows=state.content.filter(x=>["history","founder"].includes(x.section));
+return pageHead("Sejarah & Founder","Kelola sejarah komunitas dan informasi pendiri.",
+`<button class="btn" onclick="editContent()">+ Tambah Konten</button>`)+
+`<div class="panel"><div class="list">${rows.length?rows.map(x=>`
+<div class="item"><div><strong>${esc(x.title)}</strong><small>${esc(x.section)} · ${x.is_published?"Dipublikasikan":"Draft"}</small></div>
+<div class="item-actions"><button class="btn secondary" onclick="editContent('${esc(x.id)}')">Edit</button><button class="btn danger" onclick="deleteContent('${esc(x.id)}')">Hapus</button></div></div>`).join(""):`<div class="empty">Belum ada konten sejarah atau founder.</div>`}</div></div>`;
 }
 
 function timelinePage(){
- return pageHead("Timeline","Kelola tahun dan perjalanan dunia fiksi GFS.",
- `<button class="btn" onclick="editTimeline()">+ Tambah Tahun</button>`)+
- `<div class="panel"><div class="list">${state.timeline.length?state.timeline.map(x=>`
- <div class="item"><div><strong>${esc(x.year)} — ${esc(x.title)}</strong><small>${x.is_published?"Dipublikasikan":"Draft"}</small></div>
- <div class="item-actions"><button class="btn secondary" onclick="editTimeline('${esc(x.id)}')">Edit</button><button class="btn danger" onclick="deleteTimeline('${esc(x.id)}')">Hapus</button></div></div>`).join(""):`<div class="empty">Belum ada timeline.</div>`}</div></div>`;
+return pageHead("Timeline","Kelola tahun dan perjalanan dunia fiksi GFS.",
+`<button class="btn" onclick="editTimeline()">+ Tambah Tahun</button>`)+
+`<div class="panel"><div class="list">${state.timeline.length?state.timeline.map(x=>`
+<div class="item"><div><strong>${esc(x.year)} — ${esc(x.title)}</strong><small>${x.is_published?"Dipublikasikan":"Draft"}</small></div>
+<div class="item-actions"><button class="btn secondary" onclick="editTimeline('${esc(x.id)}')">Edit</button><button class="btn danger" onclick="deleteTimeline('${esc(x.id)}')">Hapus</button></div></div>`).join(""):`<div class="empty">Belum ada timeline.</div>`}</div></div>`;
 }
 
 function newsPage(){
- return pageHead("Pengumuman","Kelola berita dan informasi komunitas.",
- `<button class="btn" onclick="editNews()">+ Buat Pengumuman</button>`)+
- `<div class="panel"><div class="list">${state.news.length?state.news.map(x=>`
- <div class="item"><div><strong>${esc(x.title)}</strong><small>${x.is_published?"Dipublikasikan":"Draft"}</small></div>
- <div class="item-actions"><button class="btn secondary" onclick="editNews('${esc(x.id)}')">Edit</button><button class="btn danger" onclick="deleteNews('${esc(x.id)}')">Hapus</button></div></div>`).join(""):`<div class="empty">Belum ada pengumuman.</div>`}</div></div>`;
+return pageHead("Pengumuman","Kelola berita dan informasi komunitas.",
+`<button class="btn" onclick="editNews()">+ Buat Pengumuman</button>`)+
+`<div class="panel"><div class="list">${state.news.length?state.news.map(x=>`
+<div class="item"><div><strong>${esc(x.title)}</strong><small>${x.is_published?"Dipublikasikan":"Draft"}</small></div>
+<div class="item-actions"><button class="btn secondary" onclick="editNews('${esc(x.id)}')">Edit</button><button class="btn danger" onclick="deleteNews('${esc(x.id)}')">Hapus</button></div></div>`).join(""):`<div class="empty">Belum ada pengumuman.</div>`}</div></div>`;
 }
 
 function modalForm(title,fields,submit){
- $("pageContent").insertAdjacentHTML("beforeend",`<div id="editor" style="position:fixed;inset:0;background:#000b;z-index:10;display:grid;place-items:center;padding:18px">
- <div class="panel" style="width:100%;max-width:560px;max-height:90vh;overflow:auto">
- <div class="page-head"><h1>${title}</h1><button class="btn secondary" type="button" onclick="closeEditor()">Tutup</button></div>
- <form id="editorForm">${fields}<div class="actions"><button class="btn">Simpan</button><button class="btn secondary" type="button" onclick="closeEditor()">Batal</button></div></form>
- </div></div>`);
- $("editorForm").onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));try{await submit(data);closeEditor();await refreshData()}catch(error){alert(error.message)}};
+$("pageContent").insertAdjacentHTML("beforeend",`<div id="editor" style="position:fixed;inset:0;background:#000b;z-index:10;display:grid;place-items:center;padding:18px">
+<div class="panel" style="width:100%;max-width:560px;max-height:90vh;overflow:auto">
+<div class="page-head"><h1>${title}</h1><button class="btn secondary" type="button" onclick="closeEditor()">Tutup</button></div>
+<form id="editorForm">${fields}<div class="actions"><button class="btn">Simpan</button><button class="btn secondary" type="button" onclick="closeEditor()">Batal</button></div></form>
+</div></div>`);
+$("editorForm").onsubmit=async e=>{
+e.preventDefault();
+const data=Object.fromEntries(new FormData(e.target));
+try{
+await submit(data);
+closeEditor();
+await refreshData();
+}catch(error){alert(error.message)}
+};
 }
+
 function closeEditor(){$("editor")?.remove()}
 
 function editContent(id=""){
- const x=state.content.find(v=>String(v.id)===String(id))||{};
- modalForm(id?"Edit Konten":"Tambah Konten",`
- <div class="field"><label>BAGIAN</label><select name="section"><option value="history" ${x.section==="history"?"selected":""}>Sejarah</option><option value="founder" ${x.section==="founder"?"selected":""}>Founder</option></select></div>
- <div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
- <div class="field"><label>ISI KONTEN</label><textarea name="content" required>${esc(x.content||"")}</textarea></div>
- <div class="field"><label>URL GAMBAR (OPSIONAL)</label><input name="image_url" value="${esc(x.image_url||"")}"></div>
- <div class="field"><label><input type="checkbox" name="is_published" value="true" ${x.is_published?"checked":""} style="width:auto"> Publikasikan</label></div>`,
- async d=>api("save_content",{...d,id:id||undefined,is_published:d.is_published==="true"}));
+const x=state.content.find(v=>String(v.id)===String(id))||{};
+modalForm(id?"Edit Konten":"Tambah Konten",`
+<div class="field"><label>BAGIAN</label><select name="section"><option value="history" ${x.section==="history"?"selected":""}>Sejarah</option><option value="founder" ${x.section==="founder"?"selected":""}>Founder</option></select></div>
+<div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
+<div class="field"><label>ISI KONTEN</label><textarea name="content" required>${esc(x.content||"")}</textarea></div>
+<div class="field"><label>URL GAMBAR (OPSIONAL)</label><input name="image_url" value="${esc(x.image_url||"")}"></div>
+<div class="field"><label><input type="checkbox" name="is_published" value="true" ${x.is_published?"checked":""} style="width:auto"> Publikasikan</label></div>`,
+async d=>api("save_content",{...d,id:id||undefined,is_published:d.is_published==="true"}));
 }
+
 async function deleteContent(id){
- if(!confirm("Hapus konten ini?"))return;
- try{
-  const {error}=await db.from("site_content").delete().eq("id",id);
-  if(error)throw error;
-  await refreshData();
- }catch(e){alert("Penghapusan gagal: "+e.message)}
+if(!confirm("Hapus konten ini?"))return;
+try{
+await api("delete_content",{id});
+await refreshData();
+}catch(e){alert("Penghapusan gagal: "+e.message)}
 }
 
 function editTimeline(id=""){
- const x=state.timeline.find(v=>String(v.id)===String(id))||{};
- modalForm(id?"Edit Timeline":"Tambah Timeline",`
- <div class="field"><label>TAHUN</label><input name="year" type="number" value="${esc(x.year||"")}" required></div>
- <div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
- <div class="field"><label>DESKRIPSI</label><textarea name="description">${esc(x.description||"")}</textarea></div>
- <div class="field"><label><input type="checkbox" name="is_published" value="true" ${x.is_published?"checked":""} style="width:auto"> Publikasikan</label></div>`,
- async d=>api("save_timeline",{...d,id:id||undefined,year:Number(d.year),is_published:d.is_published==="true"}));
+const x=state.timeline.find(v=>String(v.id)===String(id))||{};
+modalForm(id?"Edit Timeline":"Tambah Timeline",`
+<div class="field"><label>TAHUN</label><input name="year" type="number" value="${esc(x.year||"")}" required></div>
+<div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
+<div class="field"><label>DESKRIPSI</label><textarea name="description">${esc(x.description||"")}</textarea></div>
+<div class="field"><label><input type="checkbox" name="is_published" value="true" ${x.is_published?"checked":""} style="width:auto"> Publikasikan</label></div>`,
+async d=>api("save_timeline",{...d,id:id||undefined,year:Number(d.year),is_published:d.is_published==="true"}));
 }
+
 async function deleteTimeline(id){
- if(!confirm("Hapus timeline ini?"))return;
- await api("delete_timeline",{id});
- await refreshData();
+if(!confirm("Hapus timeline ini?"))return;
+try{
+await api("delete_timeline",{id});
+await refreshData();
+}catch(e){alert(e.message)}
 }
 
 function editNews(id=""){
- const x=state.news.find(v=>String(v.id)===String(id))||{};
- modalForm(id?"Edit Pengumuman":"Buat Pengumuman",`
- <div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
- <div class="field"><label>ISI PENGUMUMAN</label><textarea name="content" required>${esc(x.content||"")}</textarea></div>
- <div class="field"><label>URL GAMBAR (OPSIONAL)</label><input name="image_url" value="${esc(x.image_url||"")}"></div>
- <div class="field"><label><input type="checkbox" name="is_published" value="true" ${x.is_published?"checked":""} style="width:auto"> Publikasikan</label></div>`,
- async d=>api("save_news",{...d,id:id||undefined,is_published:d.is_published==="true"}));
+const x=state.news.find(v=>String(v.id)===String(id))||{};
+modalForm(id?"Edit Pengumuman":"Buat Pengumuman",`
+<div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
+<div class="field"><label>ISI PENGUMUMAN</label><textarea name="content" required>${esc(x.content||"")}</textarea></div>
+<div class="field"><label>URL GAMBAR (OPSIONAL)</label><input name="image_url" value="${esc(x.image_url||"")}"></div>
+<div class="field"><label><input type="checkbox" name="is_published" value="true" ${x.is_published?"checked":""} style="width:auto"> Publikasikan</label></div>`,
+async d=>api("save_news",{...d,id:id||undefined,is_published:d.is_published==="true"}));
 }
+
 async function deleteNews(id){
- if(!confirm("Hapus pengumuman ini?"))return;
- await api("delete_news",{id});
- await refreshData();
+if(!confirm("Hapus pengumuman ini?"))return;
+try{
+await api("delete_news",{id});
+await refreshData();
+}catch(e){alert(e.message)}
 }
 
 async function refreshData(){
- try{await loadData();render()}catch(e){alert("Gagal memuat data: "+e.message)}
+try{await loadData();render()}
+catch(e){alert("Gagal memuat data: "+e.message)}
 }
 
 $("loginForm").addEventListener("submit",login);
 $("logoutButton").addEventListener("click",logout);
 $("menuButton").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
-document.querySelectorAll(".nav button").forEach(button=>button.addEventListener("click",()=>{
- currentPage=button.dataset.page;
- $("sidebar").classList.remove("open");
- render();
-}));
 
-$("settingsForm");
+document.querySelectorAll(".nav button").forEach(button=>{
+button.addEventListener("click",()=>{
+currentPage=button.dataset.page;
+$("sidebar").classList.remove("open");
+render();
+});
+});
+
 document.addEventListener("submit",async e=>{
- if(e.target.id==="settingsForm"){
-  e.preventDefault();
-  const data=Object.fromEntries(new FormData(e.target));
-  try{await api("save_settings",data);await loadData();alert("Pengaturan berhasil disimpan.");render()}
-  catch(error){alert(error.message)}
- }
- if(e.target.id==="identityForm"){
-  e.preventDefault();
-  const data=Object.fromEntries(new FormData(e.target));
-  try{await api("save_settings",{...state.settings,...data});await loadData();alert("Identitas berhasil disimpan.");render()}
-  catch(error){alert(error.message)}
- }
+if(e.target.id==="settingsForm"){
+e.preventDefault();
+const data=Object.fromEntries(new FormData(e.target));
+try{
+await api("save_settings",data);
+await loadData();
+alert("Pengaturan berhasil disimpan.");
+render();
+}catch(error){alert(error.message)}
+}
+
+if(e.target.id==="identityForm"){
+e.preventDefault();
+const data=Object.fromEntries(new FormData(e.target));
+try{
+await api("save_settings",{...state.settings,...data});
+await loadData();
+alert("Identitas berhasil disimpan.");
+render();
+}catch(error){alert(error.message)}
+}
 });
 
 if(token){
- startApp().catch(error=>{
-  token="";
-  sessionStorage.removeItem("gfs_admin_token");
-showLogin("Sesi tidak valid. Silakan login kembali.");
+startApp().catch(error=>{
+token="";
+sessionStorage.removeItem("gfs_admin_token");
+showLogin(error.message||"Sesi tidak valid. Silakan login kembali.");
 });
 }else{
- showLogin();
+showLogin();
 }
 </script>
 </body>
