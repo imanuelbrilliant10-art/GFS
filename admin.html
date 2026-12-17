@@ -6,54 +6,75 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GFS — Admin Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#090a0c;--panel:#111317;--line:#25282d;--gold:#d8b56b;--muted:#8d929b;--white:#f5f3ed}
+:root{--bg:#090a0c;--panel:#111317;--line:#25282d;--gold:#d8b56b;--gold-light:#f0d49a;--muted:#8d929b;--white:#f5f3ed}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--white);min-height:100vh}
+body{font-family:'DM Sans',Arial,sans-serif;background:var(--bg);color:var(--white);min-height:100vh}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-.login{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 25%,#282117 0%,#101114 42%,#090a0c 75%)}
-.login-card{width:100%;max-width:420px;background:#111317;border:1px solid #34302a;padding:35px;border-radius:18px;box-shadow:0 25px 90px #0009}
+.login{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 25%,#282117 0%,#101114 42%,#090a0c 75%);transition:opacity .65s ease,transform .65s ease,filter .65s ease}
+.login.leaving{opacity:0;transform:scale(1.035);filter:blur(9px);pointer-events:none}
+.login-card{width:100%;max-width:420px;background:#111317;border:1px solid #34302a;padding:35px;border-radius:18px;box-shadow:0 25px 90px #0009;animation:loginEnter .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes loginEnter{from{opacity:0;transform:translateY(25px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:32px}
-.brand-mark{width:44px;height:44px;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-family:Georgia,serif;font-size:19px}
+.brand-mark{width:44px;height:44px;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-family:Georgia,serif;font-size:19px;position:relative;overflow:hidden;animation:logoAppear .9s cubic-bezier(.2,.8,.2,1) both}
+.brand-mark:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#ffffff35 50%,transparent 75%);transform:translateX(-120%);animation:logoLight 1.3s ease .4s both}
+@keyframes logoAppear{from{opacity:0;transform:scale(.72) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes logoLight{to{transform:translateX(120%)}}
+.brand strong{font-size:13px;letter-spacing:.5px}
 .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:5px}
 h1{font-size:25px;letter-spacing:-.7px;margin-bottom:9px}
 .sub{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:26px}
 .field{margin-bottom:17px}
 label{display:block;font-size:11px;color:#b6b3aa;margin-bottom:9px}
-input,textarea,select{width:100%;background:#0b0d10;border:1px solid var(--line);border-radius:8px;padding:13px;color:white;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+input,textarea,select{width:100%;background:#0b0d10;border:1px solid var(--line);border-radius:8px;padding:13px;color:white;outline:none;font-size:12px;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d8b56b12}
 textarea{min-height:125px;resize:vertical;line-height:1.6}
-.btn{border:0;border-radius:8px;padding:12px 17px;background:var(--gold);color:#17130c;font-weight:700;font-size:12px}
-.btn:hover{filter:brightness(1.08)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
+select option{background:#111317}
+.btn{border:1px solid transparent;border-radius:8px;padding:12px 17px;background:var(--gold);color:#17130c;font-weight:700;font-size:12px;transition:transform .2s,filter .2s,background .2s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .btn.full{width:100%;padding:14px}
-.btn.secondary{background:#22252b;color:#eee;border:1px solid #34383f}
+.btn.secondary{background:#22252b;color:#eee;border-color:#34383f}
 .btn.danger{background:#512c2c;color:#ffdddd}
-.status{font-size:12px;color:var(--gold);margin-top:15px;min-height:18px}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+.status{font-size:12px;color:var(--gold);margin-top:15px;min-height:18px;line-height:1.6}
 .layout{min-height:100vh;display:flex}
-.sidebar{width:245px;background:#0d0f12;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar{width:245px;background:#0d0f12;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;flex-shrink:0;z-index:20}
 .side-brand{display:flex;gap:11px;align-items:center;padding:0 10px 28px;border-bottom:1px solid var(--line)}
-.side-brand .brand-mark{width:38px;height:38px}
+.side-brand .brand-mark{width:38px;height:38px;font-size:16px}
 .side-brand strong{font-size:14px;letter-spacing:1px}
 .side-brand small{display:block;font-size:9px;color:var(--muted);margin-top:4px;letter-spacing:1.5px}
 .nav-label{font-size:9px;color:#6f747c;letter-spacing:2px;padding:25px 11px 11px}
-.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;margin-bottom:4px;background:none;border:0;border-radius:7px;color:#a5a8ad;text-align:left;font-size:12px}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;margin-bottom:4px;background:none;border:0;border-radius:7px;color:#a5a8ad;text-align:left;font-size:12px;transition:background .2s,color .2s}
 .nav button:hover,.nav button.active{background:#211e18;color:var(--gold)}
 .nav button span{width:17px;text-align:center}
 .side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:17px 8px 0}
 .side-bottom p{font-size:11px;color:var(--muted);margin-bottom:12px}
+.creator-watermark{margin:0 0 16px;padding:15px 12px;border:1px solid #806536;border-radius:10px;background:linear-gradient(135deg,#302515,#19150f 72%);box-shadow:0 5px 22px #0006,0 0 18px #d8b56b12;position:relative;overflow:hidden}
+.creator-watermark:before{content:"";position:absolute;top:0;left:0;width:3px;height:100%;background:var(--gold)}
+.creator-top{display:flex;align-items:center;gap:10px}
+.creator-icon{width:37px;height:37px;flex-shrink:0;display:grid;place-items:center;background:#3a2c18;border:1px solid #a98449;border-radius:8px;color:#f0d49a;font-size:20px}
+.creator-label{display:block;color:#b49a6c;font-size:8px;letter-spacing:1.3px;font-weight:700}
+.creator-top strong{display:block;color:#f0d49a;font-family:'Playfair Display',serif;font-size:20px;letter-spacing:2px;margin-top:2px}
+.creator-badge{margin-left:auto;border:1px solid #a98449;color:#e6c783;padding:5px 7px;border-radius:4px;font-size:8px;font-weight:800;letter-spacing:1px}
+.creator-line{height:1px;background:linear-gradient(90deg,#a98449,transparent);margin:12px 0 9px}
+.creator-footer{color:#b9a47e;font-size:8px;letter-spacing:1.5px;font-weight:700}
 .main{flex:1;min-width:0}
-.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px}
+.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:#0c0e11}
 .topbar small{color:var(--muted);font-size:11px}
 .topbar strong{font-size:13px}
 .content{padding:32px;max-width:1200px;margin:auto}
 .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:27px}
 .page-head h1{font-size:25px;margin:0 0 8px}
-.page-head p{font-size:12px;color:var(--muted)}
+.page-head p{font-size:12px;color:var(--muted);line-height:1.7}
+.eyebrow{font-size:9px;color:var(--gold);letter-spacing:2px;font-weight:800;margin-bottom:9px}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:25px}
 .stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:20px}
+.stat{position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:65px;height:65px;border:1px solid #d8b56b1b;border-radius:50%;right:-20px;top:-24px}
 .stat small{color:var(--muted);font-size:11px}
 .stat strong{display:block;font-size:28px;margin-top:12px;color:var(--gold)}
 .panel{margin-bottom:17px}
@@ -63,8 +84,9 @@ textarea{min-height:125px;resize:vertical;line-height:1.6}
 .form-grid .wide{grid-column:1/-1}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
 .list{display:grid;gap:10px}
-.item{border:1px solid var(--line);padding:15px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.item strong{font-size:12px}
+.item{border:1px solid var(--line);padding:15px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#111419}
+.item-main{min-width:0;flex:1}
+.item strong{font-size:12px;overflow-wrap:anywhere}
 .item small{display:block;color:var(--muted);font-size:10px;margin-top:6px}
 .item-actions{display:flex;gap:6px;flex-shrink:0}
 .item-actions button{padding:8px 10px;font-size:10px}
@@ -75,11 +97,42 @@ textarea{min-height:125px;resize:vertical;line-height:1.6}
 .check-field input{width:auto;accent-color:var(--gold)}
 .check-field label{margin:0}
 .faq-preview{font-size:11px;color:var(--muted);line-height:1.6;margin-top:7px;max-width:600px;overflow-wrap:anywhere}
-@media(max-width:900px){
-.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+.quick-list{display:grid;gap:9px}
+.quick-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:8px;background:#111419;color:var(--white);text-align:left;width:100%;transition:.2s}
+.quick-link:hover{border-color:#806536;background:#191a1c}
+.quick-link strong{font-size:11px}
+.quick-link small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.quick-arrow{color:var(--gold)}
+.welcome{background:linear-gradient(115deg,#292216,#131519 70%);border:1px solid #51432d;border-radius:11px;padding:24px;margin-bottom:17px}
+.welcome h2{font-family:'Playfair Display',serif;font-size:23px;font-weight:600;margin-bottom:9px}
+.welcome p{font-size:11px;color:#aaa69c;line-height:1.8}
+.dashboard-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:15px}
+.modal{position:fixed;inset:0;background:#000c;z-index:50;display:grid;place-items:center;padding:18px;backdrop-filter:blur(5px);animation:fadeIn .2s ease}
+.modal-box{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#111317;border:1px solid #393a3b;border-radius:13px;padding:23px;box-shadow:0 30px 100px #000a;animation:modalEnter .3s ease}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.modal-head h2{font-family:'Playfair Display',serif;font-size:21px;font-weight:600}
+.toast{position:fixed;right:22px;bottom:22px;z-index:80;background:#1a211c;border:1px solid #35523c;color:#b5e0c0;padding:13px 17px;border-radius:8px;font-size:11px;box-shadow:0 10px 35px #0008;max-width:calc(100% - 44px);animation:toastEnter .3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalEnter{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* DASHBOARD ENTRANCE */
+#app.dashboard-enter{animation:dashboardReveal .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dashboardReveal{from{opacity:0;transform:translateY(16px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+.dashboard-enter .sidebar{animation:sidebarReveal .65s ease both}
+.dashboard-enter .topbar{animation:topbarReveal .6s ease both}
+.dashboard-enter .content>*{animation:contentReveal .6s ease both}
+.dashboard-enter .content>*:nth-child(1){animation-delay:.1s}
+.dashboard-enter .content>*:nth-child(2){animation-delay:.2s}
+.dashboard-enter .content>*:nth-child(3){animation-delay:.3s}
+.dashboard-enter .content>*:nth-child(4){animation-delay:.4s}
+@keyframes sidebarReveal{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes topbarReveal{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes contentReveal{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}}
 @media(max-width:760px){
-.sidebar{position:fixed;z-index:5;left:-260px;top:0;bottom:0;transition:.25s;width:245px;box-shadow:15px 0 40px #0008}
+.sidebar{position:fixed;z-index:30;left:-270px;top:0;bottom:0;transition:left .28s ease;width:245px;box-shadow:15px 0 40px #0008}
 .sidebar.open{left:0}
 .mobile-menu{display:block}
 .topbar{padding:0 17px;height:62px}
@@ -89,10 +142,16 @@ textarea{min-height:125px;resize:vertical;line-height:1.6}
 .page-head h1{font-size:22px}
 .item{align-items:flex-start;flex-direction:column}
 .item-actions{width:100%}
+.item-actions button{flex:1}
 }
 @media(max-width:420px){
-.cards{grid-template-columns:1fr}
+.cards{grid-template-columns:1fr 1fr;gap:9px}
+.stat{padding:15px}
+.stat strong{font-size:24px}
 .login-card{padding:25px}
+}
+@media(prefers-reduced-motion:reduce){
+*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
 </style>
 </head>
@@ -104,6 +163,7 @@ textarea{min-height:125px;resize:vertical;line-height:1.6}
 <div class="brand-mark">GFS</div>
 <div><strong>GLOBAL FICTION STATE</strong><small>ADMINISTRATION PORTAL</small></div>
 </div>
+<div class="eyebrow">SECURE ADMIN ACCESS</div>
 <h1>Admin Access</h1>
 <p class="sub">Masuk menggunakan kata sandi administrator untuk mengelola website GFS.</p>
 <form id="loginForm">
@@ -134,8 +194,20 @@ textarea{min-height:125px;resize:vertical;line-height:1.6}
 <button data-page="faq"><span>?</span> FAQ Management</button>
 </nav>
 <div class="side-bottom">
-<p>Global Fiction State</p>
-<button class="btn secondary full" id="logoutButton">Keluar dari Portal</button>
+<div class="creator-watermark">
+<div class="creator-top">
+<div class="creator-icon">♛</div>
+<div>
+<span class="creator-label">CREATED & OWNED BY</span>
+<strong>CHRIS</strong>
+</div>
+<span class="creator-badge">OWNER</span>
+</div>
+<div class="creator-line"></div>
+<div class="creator-footer">GLOBAL FICTION STATE</div>
+</div>
+<p>Global Fiction State · Admin Portal</p>
+<button class="btn secondary full" id="logoutButton">Keluar dari Portal ↗</button>
 </div>
 </aside>
 
@@ -145,7 +217,7 @@ textarea{min-height:125px;resize:vertical;line-height:1.6}
 <button class="mobile-menu" id="menuButton">☰</button>
 <strong id="topTitle">Overview</strong>
 </div>
-<small>GFS ADMINISTRATOR</small>
+<small><span style="color:#75bd91">●</span> GFS ADMINISTRATOR</small>
 </header>
 <div class="content" id="pageContent"></div>
 </main>
@@ -171,7 +243,7 @@ let state={settings:null,content:[],timeline:[],news:[]};
 let currentPage="overview";
 
 function headers(){
-return {
+return{
 "Content-Type":"application/json",
 "apikey":SUPABASE_KEY,
 "Authorization":"Bearer "+SUPABASE_KEY
@@ -197,8 +269,18 @@ async function api(action,data={}){
 return request(action,{action,token,data});
 }
 
+function notify(message){
+const old=document.querySelector(".toast");
+if(old)old.remove();
+const el=document.createElement("div");
+el.className="toast";
+el.textContent=message;
+document.body.appendChild(el);
+setTimeout(()=>el.remove(),3200);
+}
+
 function showLogin(message=""){
-$("loginScreen").classList.remove("hidden");
+$("loginScreen").classList.remove("hidden","leaving");
 $("app").classList.add("hidden");
 $("loginStatus").textContent=message;
 }
@@ -239,20 +321,51 @@ async function startApp(){
 const check=await api("verify");
 if(!check.valid)throw new Error("Sesi tidak valid. Silakan login kembali.");
 await loadData();
-$("loginScreen").classList.add("hidden");
-$("app").classList.remove("hidden");
+
+const loginScreen=$("loginScreen");
+const app=$("app");
+
+loginScreen.classList.add("leaving");
+await new Promise(resolve=>setTimeout(resolve,650));
+loginScreen.classList.add("hidden");
+loginScreen.classList.remove("leaving");
+
+app.classList.remove("hidden","dashboard-enter");
 render();
+void app.offsetWidth;
+app.classList.add("dashboard-enter");
 }
 
 async function logout(){
 try{await api("logout")}catch(e){}
 token="";
 sessionStorage.removeItem("gfs_admin_token");
-showLogin("Anda telah keluar.");
+$("app").classList.add("hidden");
+showLogin("Anda telah keluar dari portal.");
+}
+
+async function refreshData(){
+try{
+await loadData();
+render();
+notify("Data berhasil diperbarui.");
+}catch(error){
+notify("Gagal memuat data: "+error.message);
+}
+}
+
+function go(page){
+currentPage=page;
+$("sidebar").classList.remove("open");
+render();
 }
 
 function pageHead(title,description,button=""){
-return `<div class="page-head"><div><h1>${title}</h1><p>${description}</p></div>${button}</div>`;
+return `<div class="page-head"><div><div class="eyebrow">GLOBAL FICTION STATE</div><h1>${title}</h1><p>${description}</p></div>${button}</div>`;
+}
+
+function statusBadge(published){
+return `<span style="font-size:9px;color:${published?"#8dd5a9":"#aeb3bd"}">${published?"● PUBLISHED":"○ DRAFT"}</span>`;
 }
 
 function render(){
@@ -266,7 +379,11 @@ news:"Pengumuman",
 faq:"FAQ Management"
 };
 $("topTitle").textContent=titles[currentPage]||"Overview";
-document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===currentPage));
+
+document.querySelectorAll(".nav button").forEach(b=>{
+b.classList.toggle("active",b.dataset.page===currentPage);
+});
+
 const pages={
 overview:overviewPage,
 settings:settingsPage,
@@ -276,162 +393,223 @@ timeline:timelinePage,
 news:newsPage,
 faq:faqPage
 };
+
 $("pageContent").innerHTML=(pages[currentPage]||overviewPage)();
 }
 
 function overviewPage(){
 const faqCount=state.content.filter(x=>x.section==="faq").length;
+const published=state.content.filter(x=>x.is_published).length+
+state.timeline.filter(x=>x.is_published).length+
+state.news.filter(x=>x.is_published).length;
+
 return pageHead("Dashboard","Ringkasan pengelolaan website Global Fiction State.")+
-`<div class="cards">
+`<div class="welcome">
+<div class="eyebrow">ADMINISTRATION CENTER</div>
+<h2>Welcome to GFS.</h2>
+<p>Selamat datang di pusat administrasi Global Fiction State. Kelola identitas, informasi, timeline, pengumuman, dan FAQ dari satu tempat.</p>
+<div class="actions"><button class="btn" onclick="go('settings')">Kelola Website →</button></div>
+</div>
+<div class="cards">
 <div class="stat"><small>Konten Website</small><strong>${state.content.length}</strong></div>
 <div class="stat"><small>Timeline</small><strong>${state.timeline.length}</strong></div>
 <div class="stat"><small>Pengumuman</small><strong>${state.news.length}</strong></div>
 <div class="stat"><small>FAQ</small><strong>${faqCount}</strong></div>
 </div>
-<div class="panel"><h3>Selamat datang di GFS Admin Portal</h3><p>Kelola identitas, sejarah, founder, timeline, pengumuman, dan FAQ komunitas Global Fiction State dari satu tempat.</p></div>
-<div class="panel"><h3>Status koneksi</h3><p>Data terakhir berhasil dimuat dari Supabase.</p><div class="actions"><button class="btn" onclick="refreshData()">Muat Ulang Data</button></div></div>`;
+<div class="dashboard-grid">
+<div class="panel">
+<h3>Quick Actions</h3>
+<div class="quick-list">
+<button class="quick-link" onclick="go('settings')"><span><strong>Pengaturan Website</strong><small>Atur informasi utama website.</small></span><span class="quick-arrow">→</span></button>
+<button class="quick-link" onclick="go('timeline')"><span><strong>Kelola Timeline</strong><small>Tambah atau perbarui perjalanan GFS.</small></span><span class="quick-arrow">→</span></button>
+<button class="quick-link" onclick="go('news')"><span><strong>Pengumuman</strong><small>Publikasikan informasi terbaru.</small></span><span class="quick-arrow">→</span></button>
+<button class="quick-link" onclick="go('faq')"><span><strong>FAQ Management</strong><small>Atur pertanyaan dan jawaban.</small></span><span class="quick-arrow">→</span></button>
+</div>
+</div>
+<div class="panel">
+<h3>Status Publikasi</h3>
+<div class="quick-list">
+<div class="item"><div class="item-main"><strong>Konten diterbitkan</strong><small>Konten website, timeline, dan pengumuman.</small></div>${statusBadge(true)} <strong>${published}</strong></div>
+<div class="item"><div class="item-main"><strong>Jumlah FAQ</strong><small>Pertanyaan yang tersimpan.</small></div><strong>${faqCount}</strong></div>
+<div class="item"><div class="item-main"><strong>Status admin</strong><small>Sesi administrator aktif.</small></div><span style="color:#8dd5a9;font-size:10px">● ACTIVE</span></div>
+</div>
+</div>
+</div>`;
 }
 
 function settingsPage(){
 const s=state.settings||{};
-return pageHead("Pengaturan Website","Atur informasi utama yang ditampilkan kepada pengunjung.")+
-`<div class="panel"><form id="settingsForm">
+return pageHead("Pengaturan Website","Kelola informasi utama yang ditampilkan pada halaman publik.")+
+`<form id="settingsForm" class="panel">
+<h3>Informasi Website</h3>
 <div class="form-grid">
-<div class="field"><label>NAMA WEBSITE</label><input name="site_name" value="${esc(s.site_name||"Global Fiction State")}" required></div>
-<div class="field"><label>TAGLINE</label><input name="tagline" value="${esc(s.tagline||"A World of Fictional Nations")}"></div>
-<div class="field wide"><label>LINK WHATSAPP</label><input name="whatsapp_url" value="${esc(s.whatsapp_url||"")}" placeholder="https://chat.whatsapp.com/..."></div>
+<div class="field"><label>NAMA WEBSITE</label><input name="site_name" value="${esc(s.site_name||"Global Fiction State")}"></div>
+<div class="field"><label>SLOGAN / TAGLINE</label><input name="tagline" value="${esc(s.tagline||"")}"></div>
+<div class="field wide"><label>DESKRIPSI WEBSITE</label><textarea name="description">${esc(s.description||"")}</textarea></div>
+<div class="field"><label>LINK WHATSAPP</label><input name="whatsapp_link" value="${esc(s.whatsapp_link||"")}" placeholder="https://chat.whatsapp.com/..."></div>
+<div class="field"><label>EMAIL KONTAK</label><input name="contact_email" value="${esc(s.contact_email||"")}" placeholder="Email kontak"></div>
 </div>
-<div class="actions"><button class="btn">Simpan Pengaturan</button></div>
-</form></div>`;
+<div class="actions"><button class="btn" type="submit">Simpan Pengaturan →</button></div>
+</form>
+<div class="notice">Perubahan akan dikirim ke server. Tampilan publik mengikuti data yang berhasil disimpan.</div>`;
 }
 
 function identityPage(){
 const s=state.settings||{};
-return pageHead("Logo & Identitas","Atur alamat aset logo dan favicon GFS.")+
-`<div class="notice">Unggah file logo ke bucket Supabase Storage <b>gfs-assets</b> terlebih dahulu. Tempelkan URL publik file di bawah.</div>
-<div class="panel"><form id="identityForm">
-<div class="field"><label>URL LOGO</label><input name="logo_url" value="${esc(s.logo_url||"")}" placeholder="https://..."></div>
-<div class="field"><label>URL FAVICON</label><input name="favicon_url" value="${esc(s.favicon_url||"")}" placeholder="https://..."></div>
-<div class="actions"><button class="btn">Simpan Identitas</button></div>
-</form></div>`;
+return pageHead("Logo & Identitas","Atur nama, logo, dan identitas visual Global Fiction State.")+
+`<form id="identityForm" class="panel">
+<h3>Identitas GFS</h3>
+<div class="form-grid">
+<div class="field"><label>NAMA / BRAND</label><input name="brand_name" value="${esc(s.brand_name||s.site_name||"Global Fiction State")}"></div>
+<div class="field"><label>TEKS LOGO</label><input name="logo_text" value="${esc(s.logo_text||"GFS")}" maxlength="8"></div>
+<div class="field wide"><label>URL LOGO</label><input name="logo_url" value="${esc(s.logo_url||"")}" placeholder="https://..."></div>
+<div class="field wide"><label>DESKRIPSI IDENTITAS</label><textarea name="brand_description">${esc(s.brand_description||"")}</textarea></div>
+</div>
+<div class="actions"><button class="btn" type="submit">Simpan Identitas →</button></div>
+</form>
+<div class="panel">
+<h3>Pratinjau Identitas</h3>
+<div class="brand">
+<div class="brand-mark">${esc(s.logo_text||"GFS")}</div>
+<div><strong>${esc(s.brand_name||s.site_name||"GLOBAL FICTION STATE")}</strong><small>GLOBAL FICTION STATE</small></div>
+</div>
+</div>`;
 }
 
 function historyPage(){
-const rows=state.content.filter(x=>["history","founder"].includes(x.section));
-return pageHead("Sejarah & Founder","Kelola sejarah komunitas dan informasi pendiri.",
-`<button class="btn" onclick="editContent()">+ Tambah Konten</button>`)+
-`<div class="panel"><div class="list">${rows.length?rows.map(x=>`
-<div class="item"><div><strong>${esc(x.title)}</strong><small>${esc(x.section)} · ${x.is_published?"Dipublikasikan":"Draft"}</small></div>
-<div class="item-actions"><button class="btn secondary" onclick="editContent('${esc(x.id)}')">Edit</button><button class="btn danger" onclick="deleteContent('${esc(x.id)}')">Hapus</button></div></div>`).join(""):`<div class="empty">Belum ada konten sejarah atau founder.</div>`}</div></div>`;
+const entries=state.content.filter(x=>["history","founder","founders","about"].includes(String(x.section||"").toLowerCase()));
+return pageHead("Sejarah & Founder","Kelola informasi sejarah dan pendiri GFS.",
+`<button class="btn" onclick="openContentEditor()">+ Tambah Konten</button>`)
++`<div class="notice">Konten yang dibuat di sini disimpan sebagai bagian sejarah atau informasi founder. Pastikan bagian website publik membaca section yang sesuai.</div>
+<div class="list">
+${entries.length?entries.map(x=>`
+<div class="item">
+<div class="item-main"><strong>${esc(x.title||"Tanpa judul")}</strong><small>${esc(x.section||"history")} · ${statusBadge(x.is_published)}</small><div class="faq-preview">${esc(x.content||"")}</div></div>
+<div class="item-actions">
+<button class="btn secondary" onclick="editContent('${esc(x.id)}')">Edit</button>
+<button class="btn danger" onclick="deleteContent('${esc(x.id)}')">Hapus</button>
+</div>
+</div>`).join(""):`<div class="empty">Belum ada konten sejarah atau founder.</div>`}
+</div>`;
 }
 
 function timelinePage(){
-return pageHead("Timeline","Kelola tahun dan perjalanan dunia fiksi GFS.",
-`<button class="btn" onclick="editTimeline()">+ Tambah Tahun</button>`)+
-`<div class="panel"><div class="list">${state.timeline.length?state.timeline.map(x=>`
-<div class="item"><div><strong>${esc(x.year)} — ${esc(x.title)}</strong><small>${x.is_published?"Dipublikasikan":"Draft"}</small></div>
-<div class="item-actions"><button class="btn secondary" onclick="editTimeline('${esc(x.id)}')">Edit</button><button class="btn danger" onclick="deleteTimeline('${esc(x.id)}')">Hapus</button></div></div>`).join(""):`<div class="empty">Belum ada timeline.</div>`}</div></div>`;
+return pageHead("Timeline","Atur perjalanan dan perkembangan Global Fiction State.",
+`<button class="btn" onclick="openTimelineEditor()">+ Tambah Timeline</button>`)
++`<div class="list">
+${state.timeline.length?state.timeline.map(x=>`
+<div class="item">
+<div class="item-main"><strong>${esc(x.title||x.year||"Timeline")}</strong><small>${esc(x.year||"Tahun tidak diisi")} · ${statusBadge(x.is_published)}</small><div class="faq-preview">${esc(x.description||x.content||"")}</div></div>
+<div class="item-actions">
+<button class="btn secondary" onclick="editTimeline('${esc(x.id)}')">Edit</button>
+<button class="btn danger" onclick="deleteTimeline('${esc(x.id)}')">Hapus</button>
+</div>
+</div>`).join(""):`<div class="empty">Belum ada data timeline.</div>`}
+</div>`;
 }
 
 function newsPage(){
-return pageHead("Pengumuman","Kelola berita dan informasi komunitas.",
-`<button class="btn" onclick="editNews()">+ Buat Pengumuman</button>`)+
-`<div class="panel"><div class="list">${state.news.length?state.news.map(x=>`
-<div class="item"><div><strong>${esc(x.title)}</strong><small>${x.is_published?"Dipublikasikan":"Draft"}</small></div>
-<div class="item-actions"><button class="btn secondary" onclick="editNews('${esc(x.id)}')">Edit</button><button class="btn danger" onclick="deleteNews('${esc(x.id)}')">Hapus</button></div></div>`).join(""):`<div class="empty">Belum ada pengumuman.</div>`}</div></div>`;
+return pageHead("Pengumuman","Buat dan kelola informasi terbaru untuk pengunjung website.",
+`<button class="btn" onclick="openNewsEditor()">+ Buat Pengumuman</button>`)
++`<div class="list">
+${state.news.length?state.news.map(x=>`
+<div class="item">
+<div class="item-main"><strong>${esc(x.title||"Tanpa judul")}</strong><small>${esc(x.date||x.created_at||"")} · ${statusBadge(x.is_published)}</small><div class="faq-preview">${esc(x.content||x.description||"")}</div></div>
+<div class="item-actions">
+<button class="btn secondary" onclick="editNews('${esc(x.id)}')">Edit</button>
+<button class="btn danger" onclick="deleteNews('${esc(x.id)}')">Hapus</button>
+</div>
+</div>`).join(""):`<div class="empty">Belum ada pengumuman.</div>`}
+</div>`;
 }
 
 function faqPage(){
-const rows=state.content.filter(x=>x.section==="faq");
-return pageHead("FAQ Management","Kelola pertanyaan dan jawaban yang akan ditampilkan kepada pengunjung.",
-`<button class="btn" onclick="editFaq()">+ Tambah FAQ</button>`)+
-`<div class="notice">FAQ yang berstatus <b>Dipublikasikan</b> dapat ditampilkan di halaman utama website. FAQ berstatus Draft tidak seharusnya ditampilkan kepada pengunjung.</div>
-<div class="panel"><div class="list">${rows.length?rows.map(x=>`
+const faqs=state.content.filter(x=>x.section==="faq");
+return pageHead("FAQ Management","Kelola pertanyaan yang sering diajukan pengunjung.",
+`<button class="btn" onclick="openFaqEditor()">+ Tambah FAQ</button>`)
++`<div class="list">
+${faqs.length?faqs.map(x=>`
 <div class="item">
-<div style="min-width:0;flex:1">
-<strong>${esc(x.title)}</strong>
-<div class="faq-preview">${esc(x.content)}</div>
-<small>${x.is_published?"Dipublikasikan":"Draft"}</small>
-</div>
+<div class="item-main"><strong>${esc(x.title||"Pertanyaan")}</strong><small>${statusBadge(x.is_published)}</small><div class="faq-preview">${esc(x.content||"")}</div></div>
 <div class="item-actions">
 <button class="btn secondary" onclick="editFaq('${esc(x.id)}')">Edit</button>
-<button class="btn danger" onclick="deleteFaq('${esc(x.id)}')">Hapus</button>
+<button class="btn danger" onclick="deleteContent('${esc(x.id)}')">Hapus</button>
 </div>
-</div>`).join(""):`<div class="empty">Belum ada FAQ. Tekan Tambah FAQ untuk membuat pertanyaan pertama.</div>`}</div></div>`;
+</div>`).join(""):`<div class="empty">Belum ada FAQ. Tambahkan pertanyaan pertama.</div>`}
+</div>`;
 }
 
-function modalForm(title,fields,submit){
-$("pageContent").insertAdjacentHTML("beforeend",`<div id="editor" style="position:fixed;inset:0;background:#000b;z-index:10;display:grid;place-items:center;padding:18px">
-<div class="panel" style="width:100%;max-width:560px;max-height:90vh;overflow:auto">
-<div class="page-head"><h1>${title}</h1><button class="btn secondary" type="button" onclick="closeEditor()">Tutup</button></div>
-<form id="editorForm">${fields}<div class="actions"><button class="btn" id="editorSaveButton">Simpan</button><button class="btn secondary" type="button" onclick="closeEditor()">Batal</button></div></form>
-</div></div>`);
-$("editorForm").onsubmit=async e=>{
+function openModal(title,fields,initial={},onSave){
+const old=$("editorModal");
+if(old)old.remove();
+
+const modal=document.createElement("div");
+modal.className="modal";
+modal.id="editorModal";
+
+const fieldHTML=fields.map(f=>{
+const value=initial[f.name]??f.value??"";
+if(f.type==="checkbox"){
+return `<div class="field wide"><div class="check-field"><input type="checkbox" id="modal_${f.name}" name="${f.name}" ${value?"checked":""}><label for="modal_${f.name}">${f.label}</label></div></div>`;
+}
+if(f.type==="textarea"){
+return `<div class="field ${f.wide?"wide":""}"><label>${f.label}</label><textarea name="${f.name}" ${f.required?"required":""} placeholder="${esc(f.placeholder||"")}">${esc(value)}</textarea></div>`;
+}
+return `<div class="field ${f.wide?"wide":""}"><label>${f.label}</label><input name="${f.name}" type="${f.type||"text"}" value="${esc(value)}" ${f.required?"required":""} placeholder="${esc(f.placeholder||"")}"></div>`;
+}).join("");
+
+modal.innerHTML=`
+<div class="modal-box">
+<div class="modal-head"><h2>${title}</h2><button class="btn ghost" type="button" id="closeModal">✕</button></div>
+<form id="modalForm">
+<div class="form-grid">${fieldHTML}</div>
+<div class="actions"><button class="btn" type="submit" id="modalSave">Simpan Perubahan →</button><button class="btn ghost" type="button" id="cancelModal">Batal</button></div>
+<div class="status" id="modalStatus"></div>
+</form>
+</div>`;
+
+document.body.appendChild(modal);
+const close=()=>modal.remove();
+$("closeModal").onclick=close;
+$("cancelModal").onclick=close;
+modal.addEventListener("click",e=>{if(e.target===modal)close()});
+
+$("modalForm").addEventListener("submit",async e=>{
 e.preventDefault();
-const button=$("editorSaveButton");
-button.disabled=true;
-button.textContent="Menyimpan...";
-const data=Object.fromEntries(new FormData(e.target));
+const form=e.currentTarget;
+const data=Object.fromEntries(new FormData(form).entries());
+fields.filter(f=>f.type==="checkbox").forEach(f=>{
+data[f.name]=$( "modal_"+f.name).checked;
+});
+const save=$("modalSave");
+const status=$("modalStatus");
+save.disabled=true;
+status.textContent="Menyimpan...";
 try{
-await submit(data);
-closeEditor();
+await onSave(data);
+close();
 await refreshData();
 }catch(error){
-alert(error.message);
-button.disabled=false;
-button.textContent="Simpan";
+status.textContent="Gagal menyimpan: "+error.message;
+save.disabled=false;
 }
-};
-}
-
-function closeEditor(){$("editor")?.remove()}
-
-function editContent(id=""){
-const x=state.content.find(v=>String(v.id)===String(id))||{};
-modalForm(id?"Edit Konten":"Tambah Konten",`
-<div class="field"><label>BAGIAN</label><select name="section"><option value="history" ${x.section==="history"?"selected":""}>Sejarah</option><option value="founder" ${x.section==="founder"?"selected":""}>Founder</option></select></div>
-<div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
-<div class="field"><label>ISI KONTEN</label><textarea name="content" required>${esc(x.content||"")}</textarea></div>
-<div class="field"><label>URL GAMBAR (OPSIONAL)</label><input name="image_url" value="${esc(x.image_url||"")}"></div>
-<div class="field check-field"><input type="checkbox" id="contentPublished" name="is_published" value="true" ${x.is_published?"checked":""}><label for="contentPublished">Publikasikan</label></div>`,
-async d=>api("save_content",{...d,id:id||undefined,is_published:d.is_published==="true"}));
-}
-
-function editFaq(id=""){
-const x=state.content.find(v=>String(v.id)===String(id)&&v.section==="faq")||{};
-modalForm(id?"Edit FAQ":"Tambah FAQ",`
-<div class="field">
-<label>PERTANYAAN</label>
-<input name="title" value="${esc(x.title||"")}" placeholder="Contoh: Apa itu GFS?" required maxlength="250">
-</div>
-<div class="field">
-<label>JAWABAN</label>
-<textarea name="content" placeholder="Tuliskan jawaban untuk pertanyaan ini..." required>${esc(x.content||"")}</textarea>
-</div>
-<div class="field check-field">
-<input type="checkbox" id="faqPublished" name="is_published" value="true" ${x.is_published?"checked":""}>
-<label for="faqPublished">Publikasikan FAQ</label>
-</div>`,
-async d=>{
-await api("save_content",{
-id:id||undefined,
-section:"faq",
-title:d.title,
-content:d.content,
-image_url:"",
-is_published:d.is_published==="true"
-});
 });
 }
 
-async function deleteFaq(id){
-if(!confirm("Hapus FAQ ini secara permanen?"))return;
-try{
-await api("delete_content",{id});
-await refreshData();
-}catch(e){
-alert("Penghapusan FAQ gagal: "+e.message);
+function openContentEditor(item={}){
+openModal(item.id?"Edit Konten":"Tambah Konten",[
+{name:"section",label:"BAGIAN KONTEN",value:item.section||"history",required:true},
+{name:"title",label:"JUDUL",value:item.title||"",required:true,wide:true},
+{name:"content",label:"ISI KONTEN",type:"textarea",value:item.content||"",wide:true},
+{name:"is_published",label:"Terbitkan konten",type:"checkbox",value:item.is_published!==false}
+],item,async data=>{
+await api("save_content",{...data,id:item.id||undefined,image_url:item.image_url||""});
+});
 }
+
+function editContent(id){
+const item=state.content.find(x=>String(x.id)===String(id));
+if(item)openContentEditor(item);
 }
 
 async function deleteContent(id){
@@ -439,74 +617,23 @@ if(!confirm("Hapus konten ini?"))return;
 try{
 await api("delete_content",{id});
 await refreshData();
-}catch(e){alert("Penghapusan gagal: "+e.message)}
+}catch(e){notify("Penghapusan gagal: "+e.message)}
 }
 
-
-function editContent(id=""){
-const x=state.content.find(v=>String(v.id)===String(id))||{};
-modalForm(id?"Edit Konten":"Tambah Konten",`
-<div class="field"><label>BAGIAN</label><select name="section"><option value="history" ${x.section==="history"?"selected":""}>Sejarah</option><option value="founder" ${x.section==="founder"?"selected":""}>Founder</option></select></div>
-<div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
-<div class="field"><label>ISI KONTEN</label><textarea name="content" required>${esc(x.content||"")}</textarea></div>
-<div class="field"><label>URL GAMBAR (OPSIONAL)</label><input name="image_url" value="${esc(x.image_url||"")}"></div>
-<div class="field check-field"><input type="checkbox" id="contentPublished" name="is_published" value="true" ${x.is_published?"checked":""}><label for="contentPublished">Publikasikan</label></div>`,
-async d=>api("save_content",{...d,id:id||undefined,is_published:d.is_published==="true"}));
-}
-
-function editFaq(id=""){
-const x=state.content.find(v=>String(v.id)===String(id)&&v.section==="faq")||{};
-modalForm(id?"Edit FAQ":"Tambah FAQ",`
-<div class="field">
-<label>PERTANYAAN</label>
-<input name="title" value="${esc(x.title||"")}" placeholder="Contoh: Apa itu GFS?" required maxlength="250">
-</div>
-<div class="field">
-<label>JAWABAN</label>
-<textarea name="content" placeholder="Tuliskan jawaban untuk pertanyaan ini..." required>${esc(x.content||"")}</textarea>
-</div>
-<div class="field check-field">
-<input type="checkbox" id="faqPublished" name="is_published" value="true" ${x.is_published?"checked":""}>
-<label for="faqPublished">Publikasikan FAQ</label>
-</div>`,
-async d=>{
-await api("save_content",{
-id:id||undefined,
-section:"faq",
-title:d.title,
-content:d.content,
-image_url:"",
-is_published:d.is_published==="true"
-});
+function openTimelineEditor(item={}){
+openModal(item.id?"Edit Timeline":"Tambah Timeline",[
+{name:"year",label:"TAHUN / PERIODE",value:item.year||"",required:true},
+{name:"title",label:"JUDUL",value:item.title||"",required:true,wide:true},
+{name:"description",label:"DESKRIPSI",type:"textarea",value:item.description||item.content||"",wide:true},
+{name:"is_published",label:"Terbitkan timeline",type:"checkbox",value:item.is_published!==false}
+],item,async data=>{
+await api("save_timeline",{...data,id:item.id||undefined});
 });
 }
 
-async function deleteFaq(id){
-if(!confirm("Hapus FAQ ini secara permanen?"))return;
-try{
-await api("delete_content",{id});
-await refreshData();
-}catch(e){
-alert("Penghapusan FAQ gagal: "+e.message);
-}
-}
-
-async function deleteContent(id){
-if(!confirm("Hapus konten ini?"))return;
-try{
-await api("delete_content",{id});
-await refreshData();
-}catch(e){alert("Penghapusan gagal: "+e.message)}
-}
-
-function editTimeline(id=""){
-const x=state.timeline.find(v=>String(v.id)===String(id))||{};
-modalForm(id?"Edit Timeline":"Tambah Timeline",`
-<div class="field"><label>TAHUN</label><input name="year" type="number" value="${esc(x.year||"")}" required></div>
-<div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
-<div class="field"><label>DESKRIPSI</label><textarea name="description">${esc(x.description||"")}</textarea></div>
-<div class="field check-field"><input type="checkbox" id="timelinePublished" name="is_published" value="true" ${x.is_published?"checked":""}><label for="timelinePublished">Publikasikan</label></div>`,
-async d=>api("save_timeline",{...d,id:id||undefined,year:Number(d.year),is_published:d.is_published==="true"}));
+function editTimeline(id){
+const item=state.timeline.find(x=>String(x.id)===String(id));
+if(item)openTimelineEditor(item);
 }
 
 async function deleteTimeline(id){
@@ -514,17 +641,23 @@ if(!confirm("Hapus timeline ini?"))return;
 try{
 await api("delete_timeline",{id});
 await refreshData();
-}catch(e){alert(e.message)}
+}catch(e){notify("Penghapusan gagal: "+e.message)}
 }
 
-function editNews(id=""){
-const x=state.news.find(v=>String(v.id)===String(id))||{};
-modalForm(id?"Edit Pengumuman":"Buat Pengumuman",`
-<div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
-<div class="field"><label>ISI PENGUMUMAN</label><textarea name="content" required>${esc(x.content||"")}</textarea></div>
-<div class="field"><label>URL GAMBAR (OPSIONAL)</label><input name="image_url" value="${esc(x.image_url||"")}"></div>
-<div class="field check-field"><input type="checkbox" id="newsPublished" name="is_published" value="true" ${x.is_published?"checked":""}><label for="newsPublished">Publikasikan</label></div>`,
-async d=>api("save_news",{...d,id:id||undefined,is_published:d.is_published==="true"}));
+function openNewsEditor(item={}){
+openModal(item.id?"Edit Pengumuman":"Buat Pengumuman",[
+{name:"title",label:"JUDUL PENGUMUMAN",value:item.title||"",required:true,wide:true},
+{name:"content",label:"ISI PENGUMUMAN",type:"textarea",value:item.content||item.description||"",wide:true},
+{name:"date",label:"TANGGAL",value:item.date||new Date().toISOString().slice(0,10)},
+{name:"is_published",label:"Terbitkan pengumuman",type:"checkbox",value:item.is_published!==false}
+],item,async data=>{
+await api("save_news",{...data,id:item.id||undefined});
+});
+}
+
+function editNews(id){
+const item=state.news.find(x=>String(x.id)===String(id));
+if(item)openNewsEditor(item);
 }
 
 async function deleteNews(id){
@@ -532,16 +665,22 @@ if(!confirm("Hapus pengumuman ini?"))return;
 try{
 await api("delete_news",{id});
 await refreshData();
-}catch(e){alert(e.message)}
+}catch(e){notify("Penghapusan gagal: "+e.message)}
 }
 
-async function refreshData(){
-try{
-await loadData();
-render();
-}catch(e){
-alert("Gagal memuat data: "+e.message);
+function openFaqEditor(item={}){
+openModal(item.id?"Edit FAQ":"Tambah FAQ",[
+{name:"title",label:"PERTANYAAN",value:item.title||"",required:true,wide:true},
+{name:"content",label:"JAWABAN",type:"textarea",value:item.content||"",wide:true},
+{name:"is_published",label:"Tampilkan FAQ di website",type:"checkbox",value:item.is_published!==false}
+],item,async data=>{
+await api("save_content",{...data,section:"faq",id:item.id||undefined,image_url:""});
+});
 }
+
+function editFaq(id){
+const item=state.content.find(x=>String(x.id)===String(id)&&x.section==="faq");
+if(item)openFaqEditor(item);
 }
 
 $("loginForm").addEventListener("submit",login);
@@ -549,46 +688,42 @@ $("logoutButton").addEventListener("click",logout);
 $("menuButton").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 
 document.querySelectorAll(".nav button").forEach(button=>{
-button.addEventListener("click",()=>{
-currentPage=button.dataset.page;
-$("sidebar").classList.remove("open");
-render();
-});
+button.addEventListener("click",()=>go(button.dataset.page));
 });
 
-document.addEventListener("submit",async e=>{
-if(e.target.id==="settingsForm"){
-e.preventDefault();
-const data=Object.fromEntries(new FormData(e.target));
+$("pageContent").addEventListener("submit",async event=>{
+const form=event.target;
+if(form.id!=="settingsForm"&&form.id!=="identityForm")return;
+event.preventDefault();
+
+const button=form.querySelector('button[type="submit"]');
+const original=button.textContent;
+button.disabled=true;
+button.textContent="Menyimpan...";
+
 try{
+const data=Object.fromEntries(new FormData(form).entries());
 await api("save_settings",data);
 await loadData();
-alert("Pengaturan berhasil disimpan.");
 render();
-}catch(error){alert(error.message)}
-}
-
-if(e.target.id==="identityForm"){
-e.preventDefault();
-const data=Object.fromEntries(new FormData(e.target));
-try{
-await api("save_settings",{...state.settings,...data});
-await loadData();
-alert("Identitas berhasil disimpan.");
-render();
-}catch(error){alert(error.message)}
+notify("Pengaturan berhasil disimpan.");
+}catch(error){
+notify("Gagal menyimpan: "+error.message);
+button.disabled=false;
+button.textContent=original;
 }
 });
 
-if(token){
-startApp().catch(error=>{
+(async()=>{
+if(!token)return;
+try{
+await startApp();
+}catch(error){
 token="";
 sessionStorage.removeItem("gfs_admin_token");
-showLogin(error.message||"Sesi tidak valid. Silakan login kembali.");
-});
-}else{
-showLogin();
+showLogin("Sesi berakhir. Silakan login kembali.");
 }
+})();
 </script>
 </body>
 </html>
