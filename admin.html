@@ -52,7 +52,7 @@ textarea{min-height:125px;resize:vertical;line-height:1.6}
 .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:27px}
 .page-head h1{font-size:25px;margin:0 0 8px}
 .page-head p{font-size:12px;color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:25px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:25px}
 .stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:20px}
 .stat small{color:var(--muted);font-size:11px}
 .stat strong{display:block;font-size:28px;margin-top:12px;color:var(--gold)}
@@ -66,23 +66,34 @@ textarea{min-height:125px;resize:vertical;line-height:1.6}
 .item{border:1px solid var(--line);padding:15px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .item strong{font-size:12px}
 .item small{display:block;color:var(--muted);font-size:10px;margin-top:6px}
-.item-actions{display:flex;gap:6px}
+.item-actions{display:flex;gap:6px;flex-shrink:0}
 .item-actions button{padding:8px 10px;font-size:10px}
 .empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}
 .notice{border:1px solid #51452e;background:#211c13;color:#d9c28d;padding:13px;border-radius:8px;font-size:11px;line-height:1.7;margin-bottom:18px}
 .mobile-menu{display:none;background:none;border:1px solid var(--line);color:white;border-radius:6px;padding:8px 11px}
+.check-field{display:flex;align-items:center;gap:9px}
+.check-field input{width:auto;accent-color:var(--gold)}
+.check-field label{margin:0}
+.faq-preview{font-size:11px;color:var(--muted);line-height:1.6;margin-top:7px;max-width:600px;overflow-wrap:anywhere}
+@media(max-width:900px){
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:760px){
 .sidebar{position:fixed;z-index:5;left:-260px;top:0;bottom:0;transition:.25s;width:245px;box-shadow:15px 0 40px #0008}
 .sidebar.open{left:0}
 .mobile-menu{display:block}
 .topbar{padding:0 17px;height:62px}
 .content{padding:23px 16px}
-.cards{grid-template-columns:1fr 1fr}
 .form-grid{grid-template-columns:1fr}
 .form-grid .wide{grid-column:auto}
 .page-head h1{font-size:22px}
+.item{align-items:flex-start;flex-direction:column}
+.item-actions{width:100%}
 }
-@media(max-width:420px){.cards{grid-template-columns:1fr}.login-card{padding:25px}}
+@media(max-width:420px){
+.cards{grid-template-columns:1fr}
+.login-card{padding:25px}
+}
 </style>
 </head>
 <body>
@@ -120,6 +131,7 @@ textarea{min-height:125px;resize:vertical;line-height:1.6}
 <button data-page="history"><span>▤</span> Sejarah & Founder</button>
 <button data-page="timeline"><span>◷</span> Timeline</button>
 <button data-page="news"><span>▧</span> Pengumuman</button>
+<button data-page="faq"><span>?</span> FAQ Management</button>
 </nav>
 <div class="side-bottom">
 <p>Global Fiction State</p>
@@ -250,9 +262,10 @@ settings:"Pengaturan Website",
 identity:"Logo & Identitas",
 history:"Sejarah & Founder",
 timeline:"Timeline",
-news:"Pengumuman"
+news:"Pengumuman",
+faq:"FAQ Management"
 };
-$("topTitle").textContent=titles[currentPage];
+$("topTitle").textContent=titles[currentPage]||"Overview";
 document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===currentPage));
 const pages={
 overview:overviewPage,
@@ -260,19 +273,22 @@ settings:settingsPage,
 identity:identityPage,
 history:historyPage,
 timeline:timelinePage,
-news:newsPage
+news:newsPage,
+faq:faqPage
 };
-$("pageContent").innerHTML=pages[currentPage]();
+$("pageContent").innerHTML=(pages[currentPage]||overviewPage)();
 }
 
 function overviewPage(){
+const faqCount=state.content.filter(x=>x.section==="faq").length;
 return pageHead("Dashboard","Ringkasan pengelolaan website Global Fiction State.")+
 `<div class="cards">
 <div class="stat"><small>Konten Website</small><strong>${state.content.length}</strong></div>
 <div class="stat"><small>Timeline</small><strong>${state.timeline.length}</strong></div>
 <div class="stat"><small>Pengumuman</small><strong>${state.news.length}</strong></div>
+<div class="stat"><small>FAQ</small><strong>${faqCount}</strong></div>
 </div>
-<div class="panel"><h3>Selamat datang di GFS Admin Portal</h3><p>Kelola identitas, sejarah, founder, timeline, dan pengumuman komunitas Global Fiction State dari satu tempat.</p></div>
+<div class="panel"><h3>Selamat datang di GFS Admin Portal</h3><p>Kelola identitas, sejarah, founder, timeline, pengumuman, dan FAQ komunitas Global Fiction State dari satu tempat.</p></div>
 <div class="panel"><h3>Status koneksi</h3><p>Data terakhir berhasil dimuat dari Supabase.</p><div class="actions"><button class="btn" onclick="refreshData()">Muat Ulang Data</button></div></div>`;
 }
 
@@ -325,20 +341,46 @@ return pageHead("Pengumuman","Kelola berita dan informasi komunitas.",
 <div class="item-actions"><button class="btn secondary" onclick="editNews('${esc(x.id)}')">Edit</button><button class="btn danger" onclick="deleteNews('${esc(x.id)}')">Hapus</button></div></div>`).join(""):`<div class="empty">Belum ada pengumuman.</div>`}</div></div>`;
 }
 
+function faqPage(){
+const rows=state.content.filter(x=>x.section==="faq");
+return pageHead("FAQ Management","Kelola pertanyaan dan jawaban yang akan ditampilkan kepada pengunjung.",
+`<button class="btn" onclick="editFaq()">+ Tambah FAQ</button>`)+
+`<div class="notice">FAQ yang berstatus <b>Dipublikasikan</b> dapat ditampilkan di halaman utama website. FAQ berstatus Draft tidak seharusnya ditampilkan kepada pengunjung.</div>
+<div class="panel"><div class="list">${rows.length?rows.map(x=>`
+<div class="item">
+<div style="min-width:0;flex:1">
+<strong>${esc(x.title)}</strong>
+<div class="faq-preview">${esc(x.content)}</div>
+<small>${x.is_published?"Dipublikasikan":"Draft"}</small>
+</div>
+<div class="item-actions">
+<button class="btn secondary" onclick="editFaq('${esc(x.id)}')">Edit</button>
+<button class="btn danger" onclick="deleteFaq('${esc(x.id)}')">Hapus</button>
+</div>
+</div>`).join(""):`<div class="empty">Belum ada FAQ. Tekan Tambah FAQ untuk membuat pertanyaan pertama.</div>`}</div></div>`;
+}
+
 function modalForm(title,fields,submit){
 $("pageContent").insertAdjacentHTML("beforeend",`<div id="editor" style="position:fixed;inset:0;background:#000b;z-index:10;display:grid;place-items:center;padding:18px">
 <div class="panel" style="width:100%;max-width:560px;max-height:90vh;overflow:auto">
 <div class="page-head"><h1>${title}</h1><button class="btn secondary" type="button" onclick="closeEditor()">Tutup</button></div>
-<form id="editorForm">${fields}<div class="actions"><button class="btn">Simpan</button><button class="btn secondary" type="button" onclick="closeEditor()">Batal</button></div></form>
+<form id="editorForm">${fields}<div class="actions"><button class="btn" id="editorSaveButton">Simpan</button><button class="btn secondary" type="button" onclick="closeEditor()">Batal</button></div></form>
 </div></div>`);
 $("editorForm").onsubmit=async e=>{
 e.preventDefault();
+const button=$("editorSaveButton");
+button.disabled=true;
+button.textContent="Menyimpan...";
 const data=Object.fromEntries(new FormData(e.target));
 try{
 await submit(data);
 closeEditor();
 await refreshData();
-}catch(error){alert(error.message)}
+}catch(error){
+alert(error.message);
+button.disabled=false;
+button.textContent="Simpan";
+}
 };
 }
 
@@ -351,8 +393,102 @@ modalForm(id?"Edit Konten":"Tambah Konten",`
 <div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
 <div class="field"><label>ISI KONTEN</label><textarea name="content" required>${esc(x.content||"")}</textarea></div>
 <div class="field"><label>URL GAMBAR (OPSIONAL)</label><input name="image_url" value="${esc(x.image_url||"")}"></div>
-<div class="field"><label><input type="checkbox" name="is_published" value="true" ${x.is_published?"checked":""} style="width:auto"> Publikasikan</label></div>`,
+<div class="field check-field"><input type="checkbox" id="contentPublished" name="is_published" value="true" ${x.is_published?"checked":""}><label for="contentPublished">Publikasikan</label></div>`,
 async d=>api("save_content",{...d,id:id||undefined,is_published:d.is_published==="true"}));
+}
+
+function editFaq(id=""){
+const x=state.content.find(v=>String(v.id)===String(id)&&v.section==="faq")||{};
+modalForm(id?"Edit FAQ":"Tambah FAQ",`
+<div class="field">
+<label>PERTANYAAN</label>
+<input name="title" value="${esc(x.title||"")}" placeholder="Contoh: Apa itu GFS?" required maxlength="250">
+</div>
+<div class="field">
+<label>JAWABAN</label>
+<textarea name="content" placeholder="Tuliskan jawaban untuk pertanyaan ini..." required>${esc(x.content||"")}</textarea>
+</div>
+<div class="field check-field">
+<input type="checkbox" id="faqPublished" name="is_published" value="true" ${x.is_published?"checked":""}>
+<label for="faqPublished">Publikasikan FAQ</label>
+</div>`,
+async d=>{
+await api("save_content",{
+id:id||undefined,
+section:"faq",
+title:d.title,
+content:d.content,
+image_url:"",
+is_published:d.is_published==="true"
+});
+});
+}
+
+async function deleteFaq(id){
+if(!confirm("Hapus FAQ ini secara permanen?"))return;
+try{
+await api("delete_content",{id});
+await refreshData();
+}catch(e){
+alert("Penghapusan FAQ gagal: "+e.message);
+}
+}
+
+async function deleteContent(id){
+if(!confirm("Hapus konten ini?"))return;
+try{
+await api("delete_content",{id});
+await refreshData();
+}catch(e){alert("Penghapusan gagal: "+e.message)}
+}
+
+
+function editContent(id=""){
+const x=state.content.find(v=>String(v.id)===String(id))||{};
+modalForm(id?"Edit Konten":"Tambah Konten",`
+<div class="field"><label>BAGIAN</label><select name="section"><option value="history" ${x.section==="history"?"selected":""}>Sejarah</option><option value="founder" ${x.section==="founder"?"selected":""}>Founder</option></select></div>
+<div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
+<div class="field"><label>ISI KONTEN</label><textarea name="content" required>${esc(x.content||"")}</textarea></div>
+<div class="field"><label>URL GAMBAR (OPSIONAL)</label><input name="image_url" value="${esc(x.image_url||"")}"></div>
+<div class="field check-field"><input type="checkbox" id="contentPublished" name="is_published" value="true" ${x.is_published?"checked":""}><label for="contentPublished">Publikasikan</label></div>`,
+async d=>api("save_content",{...d,id:id||undefined,is_published:d.is_published==="true"}));
+}
+
+function editFaq(id=""){
+const x=state.content.find(v=>String(v.id)===String(id)&&v.section==="faq")||{};
+modalForm(id?"Edit FAQ":"Tambah FAQ",`
+<div class="field">
+<label>PERTANYAAN</label>
+<input name="title" value="${esc(x.title||"")}" placeholder="Contoh: Apa itu GFS?" required maxlength="250">
+</div>
+<div class="field">
+<label>JAWABAN</label>
+<textarea name="content" placeholder="Tuliskan jawaban untuk pertanyaan ini..." required>${esc(x.content||"")}</textarea>
+</div>
+<div class="field check-field">
+<input type="checkbox" id="faqPublished" name="is_published" value="true" ${x.is_published?"checked":""}>
+<label for="faqPublished">Publikasikan FAQ</label>
+</div>`,
+async d=>{
+await api("save_content",{
+id:id||undefined,
+section:"faq",
+title:d.title,
+content:d.content,
+image_url:"",
+is_published:d.is_published==="true"
+});
+});
+}
+
+async function deleteFaq(id){
+if(!confirm("Hapus FAQ ini secara permanen?"))return;
+try{
+await api("delete_content",{id});
+await refreshData();
+}catch(e){
+alert("Penghapusan FAQ gagal: "+e.message);
+}
 }
 
 async function deleteContent(id){
@@ -369,7 +505,7 @@ modalForm(id?"Edit Timeline":"Tambah Timeline",`
 <div class="field"><label>TAHUN</label><input name="year" type="number" value="${esc(x.year||"")}" required></div>
 <div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
 <div class="field"><label>DESKRIPSI</label><textarea name="description">${esc(x.description||"")}</textarea></div>
-<div class="field"><label><input type="checkbox" name="is_published" value="true" ${x.is_published?"checked":""} style="width:auto"> Publikasikan</label></div>`,
+<div class="field check-field"><input type="checkbox" id="timelinePublished" name="is_published" value="true" ${x.is_published?"checked":""}><label for="timelinePublished">Publikasikan</label></div>`,
 async d=>api("save_timeline",{...d,id:id||undefined,year:Number(d.year),is_published:d.is_published==="true"}));
 }
 
@@ -387,7 +523,7 @@ modalForm(id?"Edit Pengumuman":"Buat Pengumuman",`
 <div class="field"><label>JUDUL</label><input name="title" value="${esc(x.title||"")}" required></div>
 <div class="field"><label>ISI PENGUMUMAN</label><textarea name="content" required>${esc(x.content||"")}</textarea></div>
 <div class="field"><label>URL GAMBAR (OPSIONAL)</label><input name="image_url" value="${esc(x.image_url||"")}"></div>
-<div class="field"><label><input type="checkbox" name="is_published" value="true" ${x.is_published?"checked":""} style="width:auto"> Publikasikan</label></div>`,
+<div class="field check-field"><input type="checkbox" id="newsPublished" name="is_published" value="true" ${x.is_published?"checked":""}><label for="newsPublished">Publikasikan</label></div>`,
 async d=>api("save_news",{...d,id:id||undefined,is_published:d.is_published==="true"}));
 }
 
@@ -400,8 +536,12 @@ await refreshData();
 }
 
 async function refreshData(){
-try{await loadData();render()}
-catch(e){alert("Gagal memuat data: "+e.message)}
+try{
+await loadData();
+render();
+}catch(e){
+alert("Gagal memuat data: "+e.message);
+}
 }
 
 $("loginForm").addEventListener("submit",login);
