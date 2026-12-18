@@ -1,177 +1,127 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0c">
 <title>GFS — Admin Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#090a0c;--panel:#111317;--line:#25282d;--gold:#d8b56b;--gold-light:#f0d49a;--muted:#8d929b;--white:#f5f3ed}
+:root{--bg:#090a0c;--panel:#111317;--line:#292b30;--gold:#d8b56b;--muted:#92959d;--white:#f5f3ed}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',Arial,sans-serif;background:var(--bg);color:var(--white);min-height:100vh}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);min-height:100vh}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-.login{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 25%,#282117 0%,#101114 42%,#090a0c 75%);transition:opacity .65s ease,transform .65s ease,filter .65s ease}
-.login.leaving{opacity:0;transform:scale(1.035);filter:blur(9px);pointer-events:none}
-.login-card{width:100%;max-width:420px;background:#111317;border:1px solid #34302a;padding:35px;border-radius:18px;box-shadow:0 25px 90px #0009;animation:loginEnter .8s cubic-bezier(.2,.8,.2,1) both}
-@keyframes loginEnter{from{opacity:0;transform:translateY(25px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:32px}
-.brand-mark{width:44px;height:44px;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-family:Georgia,serif;font-size:19px;position:relative;overflow:hidden;animation:logoAppear .9s cubic-bezier(.2,.8,.2,1) both}
-.brand-mark:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#ffffff35 50%,transparent 75%);transform:translateX(-120%);animation:logoLight 1.3s ease .4s both}
-@keyframes logoAppear{from{opacity:0;transform:scale(.72) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
-@keyframes logoLight{to{transform:translateX(120%)}}
-.brand strong{font-size:13px;letter-spacing:.5px}
-.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:5px}
-h1{font-size:25px;letter-spacing:-.7px;margin-bottom:9px}
-.sub{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:26px}
-.field{margin-bottom:17px}
-label{display:block;font-size:11px;color:#b6b3aa;margin-bottom:9px}
-input,textarea,select{width:100%;background:#0b0d10;border:1px solid var(--line);border-radius:8px;padding:13px;color:white;outline:none;font-size:12px;transition:border-color .2s,box-shadow .2s}
-input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d8b56b12}
-textarea{min-height:125px;resize:vertical;line-height:1.6}
-select option{background:#111317}
-.btn{border:1px solid transparent;border-radius:8px;padding:12px 17px;background:var(--gold);color:#17130c;font-weight:700;font-size:12px;transition:transform .2s,filter .2s,background .2s}
-.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 20%,#302516,#090a0c 68%)}
+.login-card{width:100%;max-width:420px;padding:32px;background:var(--panel);border:1px solid #51432d;border-radius:15px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:30px}
+.mark{width:45px;height:45px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:Georgia;font-size:18px}
+.brand strong{font-size:13px;letter-spacing:1px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:5px}
+.eyebrow{color:var(--gold);font-size:9px;letter-spacing:2.5px;font-weight:800;margin-bottom:10px}
+h1{font-size:25px;margin-bottom:9px}
+.sub{font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:24px}
+label{display:block;font-size:10px;color:#bbb8ae;margin:0 0 8px}
+input,textarea,select{width:100%;background:#0b0d10;border:1px solid var(--line);border-radius:7px;padding:12px;color:white;outline:none;font-size:12px}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+textarea{min-height:110px;resize:vertical;line-height:1.6}
+.field{margin-bottom:15px}
+.btn{border:1px solid transparent;border-radius:7px;padding:11px 15px;background:var(--gold);color:#17130c;font-size:11px;font-weight:800}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5}
 .btn.full{width:100%;padding:14px}
-.btn.secondary{background:#22252b;color:#eee;border-color:#34383f}
-.btn.danger{background:#512c2c;color:#ffdddd}
+.btn.secondary{background:#25282e;color:#eee;border-color:#393d44}
+.btn.danger{background:#512c2c;color:#ffe1e1}
 .btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
-.status{font-size:12px;color:var(--gold);margin-top:15px;min-height:18px;line-height:1.6}
-.layout{min-height:100vh;display:flex}
-.sidebar{width:245px;background:#0d0f12;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;flex-shrink:0;z-index:20}
-.side-brand{display:flex;gap:11px;align-items:center;padding:0 10px 28px;border-bottom:1px solid var(--line)}
-.side-brand .brand-mark{width:38px;height:38px;font-size:16px}
-.side-brand strong{font-size:14px;letter-spacing:1px}
-.side-brand small{display:block;font-size:9px;color:var(--muted);margin-top:4px;letter-spacing:1.5px}
-.nav-label{font-size:9px;color:#6f747c;letter-spacing:2px;padding:25px 11px 11px}
-.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;margin-bottom:4px;background:none;border:0;border-radius:7px;color:#a5a8ad;text-align:left;font-size:12px;transition:background .2s,color .2s}
-.nav button:hover,.nav button.active{background:#211e18;color:var(--gold)}
-.nav button span{width:17px;text-align:center}
-.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:17px 8px 0}
-.side-bottom p{font-size:11px;color:var(--muted);margin-bottom:12px}
-.creator-watermark{margin:0 0 16px;padding:15px 12px;border:1px solid #806536;border-radius:10px;background:linear-gradient(135deg,#302515,#19150f 72%);box-shadow:0 5px 22px #0006,0 0 18px #d8b56b12;position:relative;overflow:hidden}
-.creator-watermark:before{content:"";position:absolute;top:0;left:0;width:3px;height:100%;background:var(--gold)}
-.creator-top{display:flex;align-items:center;gap:10px}
-.creator-icon{width:37px;height:37px;flex-shrink:0;display:grid;place-items:center;background:#3a2c18;border:1px solid #a98449;border-radius:8px;color:#f0d49a;font-size:20px}
-.creator-label{display:block;color:#b49a6c;font-size:8px;letter-spacing:1.3px;font-weight:700}
-.creator-top strong{display:block;color:#f0d49a;font-family:'Playfair Display',serif;font-size:20px;letter-spacing:2px;margin-top:2px}
-.creator-badge{margin-left:auto;border:1px solid #a98449;color:#e6c783;padding:5px 7px;border-radius:4px;font-size:8px;font-weight:800;letter-spacing:1px}
-.creator-line{height:1px;background:linear-gradient(90deg,#a98449,transparent);margin:12px 0 9px}
-.creator-footer{color:#b9a47e;font-size:8px;letter-spacing:1.5px;font-weight:700}
+.status{font-size:11px;color:var(--gold);margin-top:13px;min-height:18px;line-height:1.6}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;flex-shrink:0;background:#0d0f12;border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column}
+.side-brand{display:flex;align-items:center;gap:10px;padding:0 8px 24px;border-bottom:1px solid var(--line)}
+.side-brand .mark{width:38px;height:38px}
+.side-brand strong{font-size:13px;letter-spacing:1px}
+.side-brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-top:4px}
+.nav-label{font-size:9px;letter-spacing:2px;color:#70747c;padding:24px 10px 10px}
+.nav button{display:block;width:100%;text-align:left;border:0;background:none;color:#aeb0b5;border-radius:7px;padding:12px;margin:3px 0;font-size:11px}
+.nav button:hover,.nav button.active{background:#282217;color:var(--gold)}
+.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:17px}
+.owner{padding:14px;border:1px solid #806536;background:linear-gradient(130deg,#302515,#17140f);border-radius:9px;margin-bottom:14px}
+.owner small{font-size:8px;color:#b49a6c;letter-spacing:1.5px}
+.owner strong{display:block;color:#f0d49a;font:20px 'Playfair Display';letter-spacing:2px;margin-top:4px}
+.side-bottom p{font-size:10px;color:var(--muted);margin-bottom:10px}
 .main{flex:1;min-width:0}
-.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:#0c0e11}
-.topbar small{color:var(--muted);font-size:11px}
+.topbar{height:66px;background:#0c0e11;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
 .topbar strong{font-size:13px}
-.content{padding:32px;max-width:1200px;margin:auto}
-.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:27px}
-.page-head h1{font-size:25px;margin:0 0 8px}
-.page-head p{font-size:12px;color:var(--muted);line-height:1.7}
-.eyebrow{font-size:9px;color:var(--gold);letter-spacing:2px;font-weight:800;margin-bottom:9px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:25px}
-.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:20px}
-.stat{position:relative;overflow:hidden}
-.stat:after{content:"";position:absolute;width:65px;height:65px;border:1px solid #d8b56b1b;border-radius:50%;right:-20px;top:-24px}
-.stat small{color:var(--muted);font-size:11px}
-.stat strong{display:block;font-size:28px;margin-top:12px;color:var(--gold)}
-.panel{margin-bottom:17px}
-.panel h3{font-size:14px;margin-bottom:18px}
-.panel p{font-size:12px;color:var(--muted);line-height:1.7}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.form-grid .wide{grid-column:1/-1}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
-.list{display:grid;gap:10px}
-.item{border:1px solid var(--line);padding:15px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#111419}
+.topbar small{font-size:10px;color:var(--muted)}
+.mobile-menu{display:none;background:none;border:1px solid var(--line);color:white;padding:8px 10px;border-radius:6px}
+.content{padding:30px;max-width:1250px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:24px}
+.page-head h1{font:27px 'Playfair Display';margin:0 0 7px}
+.page-head p{font-size:11px;color:var(--muted);line-height:1.7}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.stat small{font-size:10px;color:var(--muted)}
+.stat strong{display:block;font-size:27px;color:var(--gold);margin-top:9px}
+.panel{margin-bottom:15px}
+.panel h3{font-size:13px;margin-bottom:16px}
+.panel p{font-size:11px;color:var(--muted);line-height:1.7}
+.welcome{background:linear-gradient(115deg,#2a2215,#131519 75%);border:1px solid #51432d;border-radius:10px;padding:22px;margin-bottom:16px}
+.welcome h2{font:23px 'Playfair Display';margin-bottom:8px}
+.welcome p{font-size:11px;color:#b7b1a5;line-height:1.8}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.list{display:grid;gap:9px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111419;border:1px solid var(--line);border-radius:8px;padding:14px}
 .item-main{min-width:0;flex:1}
-.item strong{font-size:12px;overflow-wrap:anywhere}
-.item small{display:block;color:var(--muted);font-size:10px;margin-top:6px}
+.item strong{font-size:11px;overflow-wrap:anywhere}
+.item small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
 .item-actions{display:flex;gap:6px;flex-shrink:0}
-.item-actions button{padding:8px 10px;font-size:10px}
-.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}
-.notice{border:1px solid #51452e;background:#211c13;color:#d9c28d;padding:13px;border-radius:8px;font-size:11px;line-height:1.7;margin-bottom:18px}
-.mobile-menu{display:none;background:none;border:1px solid var(--line);color:white;border-radius:6px;padding:8px 11px}
-.check-field{display:flex;align-items:center;gap:9px}
-.check-field input{width:auto;accent-color:var(--gold)}
-.check-field label{margin:0}
-.faq-preview{font-size:11px;color:var(--muted);line-height:1.6;margin-top:7px;max-width:600px;overflow-wrap:anywhere}
-.quick-list{display:grid;gap:9px}
-.quick-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:8px;background:#111419;color:var(--white);text-align:left;width:100%;transition:.2s}
-.quick-link:hover{border-color:#806536;background:#191a1c}
-.quick-link strong{font-size:11px}
-.quick-link small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
-.quick-arrow{color:var(--gold)}
-.welcome{background:linear-gradient(115deg,#292216,#131519 70%);border:1px solid #51432d;border-radius:11px;padding:24px;margin-bottom:17px}
-.welcome h2{font-family:'Playfair Display',serif;font-size:23px;font-weight:600;margin-bottom:9px}
-.welcome p{font-size:11px;color:#aaa69c;line-height:1.8}
-.dashboard-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:15px}
-.modal{position:fixed;inset:0;background:#000c;z-index:50;display:grid;place-items:center;padding:18px;backdrop-filter:blur(5px);animation:fadeIn .2s ease}
-.modal-box{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#111317;border:1px solid #393a3b;border-radius:13px;padding:23px;box-shadow:0 30px 100px #000a;animation:modalEnter .3s ease}
-.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
-.modal-head h2{font-family:'Playfair Display',serif;font-size:21px;font-weight:600}
-.toast{position:fixed;right:22px;bottom:22px;z-index:80;background:#1a211c;border:1px solid #35523c;color:#b5e0c0;padding:13px 17px;border-radius:8px;font-size:11px;box-shadow:0 10px 35px #0008;max-width:calc(100% - 44px);animation:toastEnter .3s ease}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes modalEnter{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes toastEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-
-/* DASHBOARD ENTRANCE */
-#app.dashboard-enter{animation:dashboardReveal .8s cubic-bezier(.2,.8,.2,1) both}
-@keyframes dashboardReveal{from{opacity:0;transform:translateY(16px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
-.dashboard-enter .sidebar{animation:sidebarReveal .65s ease both}
-.dashboard-enter .topbar{animation:topbarReveal .6s ease both}
-.dashboard-enter .content>*{animation:contentReveal .6s ease both}
-.dashboard-enter .content>*:nth-child(1){animation-delay:.1s}
-.dashboard-enter .content>*:nth-child(2){animation-delay:.2s}
-.dashboard-enter .content>*:nth-child(3){animation-delay:.3s}
-.dashboard-enter .content>*:nth-child(4){animation-delay:.4s}
-@keyframes sidebarReveal{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
-@keyframes topbarReveal{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes contentReveal{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
-
-@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}}
+.item-actions .btn{padding:8px 10px;font-size:10px}
+.empty{padding:24px;text-align:center;color:var(--muted);font-size:11px}
+.notice{padding:12px;border:1px solid #51452e;background:#211c13;color:#d9c28d;border-radius:8px;font-size:10px;line-height:1.7;margin-bottom:15px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wide{grid-column:1/-1}
+.check{display:flex;align-items:center;gap:8px}
+.check input{width:auto;accent-color:var(--gold)}
+.check label{margin:0}
+.modal{position:fixed;inset:0;z-index:50;background:#000c;display:grid;place-items:center;padding:16px}
+.modal-box{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:var(--panel);border:1px solid #484039;border-radius:12px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h2{font:21px 'Playfair Display'}
+.toast{position:fixed;right:18px;bottom:18px;background:#1a211c;border:1px solid #35523c;color:#b5e0c0;padding:12px 15px;border-radius:8px;font-size:11px;z-index:90;max-width:90vw}
+@media(max-width:950px){.cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){
-.sidebar{position:fixed;z-index:30;left:-270px;top:0;bottom:0;transition:left .28s ease;width:245px;box-shadow:15px 0 40px #0008}
+.sidebar{position:fixed;z-index:30;left:-260px;top:0;bottom:0;width:245px;transition:left .25s;box-shadow:15px 0 40px #0008}
 .sidebar.open{left:0}
 .mobile-menu{display:block}
-.topbar{padding:0 17px;height:62px}
-.content{padding:23px 16px}
+.topbar{padding:0 15px}
+.content{padding:22px 15px}
 .form-grid{grid-template-columns:1fr}
-.form-grid .wide{grid-column:auto}
-.page-head h1{font-size:22px}
+.wide{grid-column:auto}
+.page-head{flex-direction:column}
 .item{align-items:flex-start;flex-direction:column}
 .item-actions{width:100%}
-.item-actions button{flex:1}
+.item-actions .btn{flex:1}
 }
-@media(max-width:420px){
-.cards{grid-template-columns:1fr 1fr;gap:9px}
-.stat{padding:15px}
-.stat strong{font-size:24px}
-.login-card{padding:25px}
-}
-@media(prefers-reduced-motion:reduce){
-*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
-}
+@media(max-width:420px){.cards{gap:8px}.stat{padding:13px}.stat strong{font-size:23px}.login-card{padding:24px}}
 </style>
 </head>
 <body>
-
 <section class="login" id="loginScreen">
 <div class="login-card">
 <div class="brand">
-<div class="brand-mark">GFS</div>
+<div class="mark">GFS</div>
 <div><strong>GLOBAL FICTION STATE</strong><small>ADMINISTRATION PORTAL</small></div>
 </div>
 <div class="eyebrow">SECURE ADMIN ACCESS</div>
 <h1>Admin Access</h1>
-<p class="sub">Masuk menggunakan kata sandi administrator untuk mengelola website GFS.</p>
+<p class="sub">Masuk untuk mengelola website dan jaringan aliansi Global Fiction State.</p>
 <form id="loginForm">
 <div class="field">
 <label>KATA SANDI ADMIN</label>
-<input id="password" type="password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
+<input id="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
 </div>
-<button class="btn full" id="loginButton" type="submit">Masuk ke Portal →</button>
+<button class="btn full" id="loginButton">Masuk ke Portal →</button>
 </form>
 <div class="status" id="loginStatus"></div>
 </div>
@@ -180,44 +130,33 @@ select option{background:#111317}
 <div class="layout hidden" id="app">
 <aside class="sidebar" id="sidebar">
 <div class="side-brand">
-<div class="brand-mark">GFS</div>
+<div class="mark">GFS</div>
 <div><strong>GFS PORTAL</strong><small>ADMINISTRATION</small></div>
 </div>
 <div class="nav-label">WORKSPACE</div>
 <nav class="nav">
-<button class="active" data-page="overview"><span>◈</span> Overview</button>
-<button data-page="settings"><span>⚙</span> Pengaturan Website</button>
-<button data-page="identity"><span>◇</span> Logo & Identitas</button>
-<button data-page="history"><span>▤</span> Sejarah & Founder</button>
-<button data-page="timeline"><span>◷</span> Timeline</button>
-<button data-page="news"><span>▧</span> Pengumuman</button>
-<button data-page="faq"><span>?</span> FAQ Management</button>
+<button class="active" data-page="overview">◈ &nbsp; Overview</button>
+<button data-page="settings">⚙ &nbsp; Pengaturan Website</button>
+<button data-page="identity">◇ &nbsp; Logo & Identitas</button>
+<button data-page="history">▤ &nbsp; Sejarah & Founder</button>
+<button data-page="timeline">◷ &nbsp; Timeline</button>
+<button data-page="news">▧ &nbsp; Pengumuman</button>
+<button data-page="faq">? &nbsp; FAQ Management</button>
+<button data-page="alliances">♧ &nbsp; Alliance Groups</button>
 </nav>
 <div class="side-bottom">
-<div class="creator-watermark">
-<div class="creator-top">
-<div class="creator-icon">♛</div>
-<div>
-<span class="creator-label">CREATED & OWNED BY</span>
-<strong>CHRIS</strong>
-</div>
-<span class="creator-badge">OWNER</span>
-</div>
-<div class="creator-line"></div>
-<div class="creator-footer">GLOBAL FICTION STATE</div>
-</div>
+<div class="owner"><small>CREATED & OWNED BY</small><strong>CHRIS</strong><small>GLOBAL FICTION STATE · OWNER</small></div>
 <p>Global Fiction State · Admin Portal</p>
 <button class="btn secondary full" id="logoutButton">Keluar dari Portal ↗</button>
 </div>
 </aside>
-
 <main class="main">
 <header class="topbar">
 <div style="display:flex;align-items:center;gap:12px">
 <button class="mobile-menu" id="menuButton">☰</button>
 <strong id="topTitle">Overview</strong>
 </div>
-<small><span style="color:#75bd91">●</span> GFS ADMINISTRATOR</small>
+<small>● GFS ADMINISTRATOR</small>
 </header>
 <div class="content" id="pageContent"></div>
 </main>
@@ -225,505 +164,267 @@ select option{background:#111317}
 
 <script>
 const SUPABASE_URL="https://atqnjybtwsyrchxscofv.supabase.co";
-const SUPABASE_KEY="sb_publishable_5ScjrvvK5vLMduRLP40YJg_QI1KO6Dd";
+const SUPABASE_KEY="sb_publishable_5ScjrvvK5vDMduRLP40YJg_QI1KO6Dd";
 const FUNCTION_URL=SUPABASE_URL+"/functions/v1/smart-handler";
-
 const $=id=>document.getElementById(id);
-const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-if(!window.supabase){
-$("loginStatus").textContent="Library Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.";
-throw new Error("Supabase library tidak tersedia.");
-}
-
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let token=sessionStorage.getItem("gfs_admin_token")||"";
-let state={settings:null,content:[],timeline:[],news:[]};
-let currentPage="overview";
-
-function headers(){
-return{
-"Content-Type":"application/json",
-"apikey":SUPABASE_KEY,
-"Authorization":"Bearer "+SUPABASE_KEY
-};
-}
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let token=sessionStorage.getItem("gfs_admin_token")||"",currentPage="overview";
+let state={settings:{},content:[],timeline:[],news:[],alliances:[]};
 
 async function request(action,body={}){
-const response=await fetch(FUNCTION_URL,{
-method:"POST",
-headers:headers(),
-body:JSON.stringify(body)
-});
-let result;
-try{result=await response.json()}
-catch(e){throw new Error("Respons server tidak dapat dibaca.")}
-if(!response.ok||result.success===false){
-throw new Error(result.message||"Permintaan gagal ("+response.status+").");
+const r=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY},body:JSON.stringify(body)});
+let j;
+try{j=await r.json()}catch(e){throw Error("Respons server tidak dapat dibaca.")}
+if(!r.ok||j.success===false)throw Error(j.message||"Permintaan gagal.");
+return j;
 }
-return result;
+async function api(action,data={}){return request(action,{action,token,data})}
+function notify(msg){
+document.querySelector(".toast")?.remove();
+const n=document.createElement("div");
+n.className="toast";
+n.textContent=msg;
+document.body.append(n);
+setTimeout(()=>n.remove(),3200);
 }
-
-async function api(action,data={}){
-return request(action,{action,token,data});
-}
-
-function notify(message){
-const old=document.querySelector(".toast");
-if(old)old.remove();
-const el=document.createElement("div");
-el.className="toast";
-el.textContent=message;
-document.body.appendChild(el);
-setTimeout(()=>el.remove(),3200);
-}
-
-function showLogin(message=""){
-$("loginScreen").classList.remove("hidden","leaving");
+function showLogin(msg=""){
+$("loginScreen").classList.remove("hidden");
 $("app").classList.add("hidden");
-$("loginStatus").textContent=message;
+$("loginStatus").textContent=msg;
 }
-
-async function apiLogin(password){
-return request("login",{action:"login",password});
+async function loadData(){
+const d=await api("get_admin_data");
+state.settings=d.settings||{};
+state.content=d.content||[];
+state.timeline=d.timeline||[];
+state.news=d.news||[];
+const a=await api("get_alliances");
+state.alliances=a.alliances||a.data||[];
 }
-
-async function login(event){
-event.preventDefault();
+async function startApp(){
+const v=await api("verify");
+if(!v.valid)throw Error("Sesi tidak valid.");
+await loadData();
+$("loginScreen").classList.add("hidden");
+$("app").classList.remove("hidden");
+render();
+}
+async function login(e){
+e.preventDefault();
 $("loginButton").disabled=true;
 $("loginStatus").textContent="Memeriksa akses...";
 try{
-const result=await apiLogin($("password").value);
-if(!result.token)throw new Error("Server tidak mengirim token login.");
-token=result.token;
+const r=await request("login",{action:"login",password:$("password").value});
+if(!r.token)throw Error("Token tidak diterima.");
+token=r.token;
 sessionStorage.setItem("gfs_admin_token",token);
 $("password").value="";
 await startApp();
-}catch(error){
+}catch(err){
 token="";
 sessionStorage.removeItem("gfs_admin_token");
-showLogin(error.message);
-}finally{
-$("loginButton").disabled=false;
+showLogin(err.message);
+}finally{$("loginButton").disabled=false}
 }
-}
-
-async function loadData(){
-const result=await api("get_admin_data");
-state.settings=result.settings||{};
-state.content=result.content||[];
-state.timeline=result.timeline||[];
-state.news=result.news||[];
-}
-
-async function startApp(){
-const check=await api("verify");
-if(!check.valid)throw new Error("Sesi tidak valid. Silakan login kembali.");
-await loadData();
-
-const loginScreen=$("loginScreen");
-const app=$("app");
-
-loginScreen.classList.add("leaving");
-await new Promise(resolve=>setTimeout(resolve,650));
-loginScreen.classList.add("hidden");
-loginScreen.classList.remove("leaving");
-
-app.classList.remove("hidden","dashboard-enter");
-render();
-void app.offsetWidth;
-app.classList.add("dashboard-enter");
-}
-
 async function logout(){
 try{await api("logout")}catch(e){}
 token="";
 sessionStorage.removeItem("gfs_admin_token");
-$("app").classList.add("hidden");
 showLogin("Anda telah keluar dari portal.");
 }
-
-async function refreshData(){
-try{
-await loadData();
-render();
-notify("Data berhasil diperbarui.");
-}catch(error){
-notify("Gagal memuat data: "+error.message);
+function go(p){currentPage=p;$("sidebar").classList.remove("open");render()}
+function head(t,d,b=""){
+return `<div class="page-head"><div><div class="eyebrow">GLOBAL FICTION STATE</div><h1>${t}</h1><p>${d}</p></div>${b}</div>`;
 }
-}
-
-function go(page){
-currentPage=page;
-$("sidebar").classList.remove("open");
-render();
-}
-
-function pageHead(title,description,button=""){
-return `<div class="page-head"><div><div class="eyebrow">GLOBAL FICTION STATE</div><h1>${title}</h1><p>${description}</p></div>${button}</div>`;
-}
-
-function statusBadge(published){
-return `<span style="font-size:9px;color:${published?"#8dd5a9":"#aeb3bd"}">${published?"● PUBLISHED":"○ DRAFT"}</span>`;
-}
-
+function badge(v){return `<span style="font-size:9px;color:${v?"#8dd5a9":"#aeb3bd"}">${v?"● PUBLISHED":"○ DRAFT"}</span>`}
 function render(){
-const titles={
-overview:"Overview",
-settings:"Pengaturan Website",
-identity:"Logo & Identitas",
-history:"Sejarah & Founder",
-timeline:"Timeline",
-news:"Pengumuman",
-faq:"FAQ Management"
-};
+const titles={overview:"Overview",settings:"Pengaturan Website",identity:"Logo & Identitas",history:"Sejarah & Founder",timeline:"Timeline",news:"Pengumuman",faq:"FAQ Management",alliances:"Alliance Groups"};
 $("topTitle").textContent=titles[currentPage]||"Overview";
-
-document.querySelectorAll(".nav button").forEach(b=>{
-b.classList.toggle("active",b.dataset.page===currentPage);
-});
-
-const pages={
-overview:overviewPage,
-settings:settingsPage,
-identity:identityPage,
-history:historyPage,
-timeline:timelinePage,
-news:newsPage,
-faq:faqPage
-};
-
+document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===currentPage));
+const pages={overview:overviewPage,settings:settingsPage,identity:identityPage,history:historyPage,timeline:timelinePage,news:newsPage,faq:faqPage,alliances:alliancesPage};
 $("pageContent").innerHTML=(pages[currentPage]||overviewPage)();
 }
-
 function overviewPage(){
-const faqCount=state.content.filter(x=>x.section==="faq").length;
-const published=state.content.filter(x=>x.is_published).length+
-state.timeline.filter(x=>x.is_published).length+
-state.news.filter(x=>x.is_published).length;
-
-return pageHead("Dashboard","Ringkasan pengelolaan website Global Fiction State.")+
-`<div class="welcome">
-<div class="eyebrow">ADMINISTRATION CENTER</div>
-<h2>Welcome to GFS.</h2>
-<p>Selamat datang di pusat administrasi Global Fiction State. Kelola identitas, informasi, timeline, pengumuman, dan FAQ dari satu tempat.</p>
-<div class="actions"><button class="btn" onclick="go('settings')">Kelola Website →</button></div>
-</div>
+return head("Dashboard","Ringkasan pengelolaan website Global Fiction State.")+
+`<div class="welcome"><div class="eyebrow">ADMINISTRATION CENTER</div><h2>Welcome to GFS.</h2><p>Kelola identitas, informasi, timeline, pengumuman, FAQ, dan jaringan aliansi dari satu tempat.</p><div class="actions"><button class="btn" onclick="go('alliances')">Kelola Alliance Groups →</button></div></div>
 <div class="cards">
 <div class="stat"><small>Konten Website</small><strong>${state.content.length}</strong></div>
 <div class="stat"><small>Timeline</small><strong>${state.timeline.length}</strong></div>
 <div class="stat"><small>Pengumuman</small><strong>${state.news.length}</strong></div>
-<div class="stat"><small>FAQ</small><strong>${faqCount}</strong></div>
+<div class="stat"><small>Alliance Groups</small><strong>${state.alliances.length}</strong></div>
 </div>
-<div class="dashboard-grid">
-<div class="panel">
-<h3>Quick Actions</h3>
-<div class="quick-list">
-<button class="quick-link" onclick="go('settings')"><span><strong>Pengaturan Website</strong><small>Atur informasi utama website.</small></span><span class="quick-arrow">→</span></button>
-<button class="quick-link" onclick="go('timeline')"><span><strong>Kelola Timeline</strong><small>Tambah atau perbarui perjalanan GFS.</small></span><span class="quick-arrow">→</span></button>
-<button class="quick-link" onclick="go('news')"><span><strong>Pengumuman</strong><small>Publikasikan informasi terbaru.</small></span><span class="quick-arrow">→</span></button>
-<button class="quick-link" onclick="go('faq')"><span><strong>FAQ Management</strong><small>Atur pertanyaan dan jawaban.</small></span><span class="quick-arrow">→</span></button>
-</div>
-</div>
-<div class="panel">
-<h3>Status Publikasi</h3>
-<div class="quick-list">
-<div class="item"><div class="item-main"><strong>Konten diterbitkan</strong><small>Konten website, timeline, dan pengumuman.</small></div>${statusBadge(true)} <strong>${published}</strong></div>
-<div class="item"><div class="item-main"><strong>Jumlah FAQ</strong><small>Pertanyaan yang tersimpan.</small></div><strong>${faqCount}</strong></div>
-<div class="item"><div class="item-main"><strong>Status admin</strong><small>Sesi administrator aktif.</small></div><span style="color:#8dd5a9;font-size:10px">● ACTIVE</span></div>
-</div>
-</div>
-</div>`;
+<div class="panel"><h3>Quick Actions</h3><div class="actions">
+<button class="btn secondary" onclick="go('settings')">Pengaturan</button>
+<button class="btn secondary" onclick="go('timeline')">Timeline</button>
+<button class="btn secondary" onclick="go('news')">Pengumuman</button>
+<button class="btn secondary" onclick="go('faq')">FAQ</button>
+<button class="btn" onclick="go('alliances')">Alliance Groups</button>
+</div></div>`;
 }
-
 function settingsPage(){
-const s=state.settings||{};
-return pageHead("Pengaturan Website","Kelola informasi utama yang ditampilkan pada halaman publik.")+
-`<form id="settingsForm" class="panel">
-<h3>Informasi Website</h3>
-<div class="form-grid">
+let s=state.settings;
+return head("Pengaturan Website","Kelola informasi utama website.")+
+`<form class="panel" id="settingsForm"><h3>Informasi Website</h3><div class="form-grid">
 <div class="field"><label>NAMA WEBSITE</label><input name="site_name" value="${esc(s.site_name||"Global Fiction State")}"></div>
 <div class="field"><label>SLOGAN / TAGLINE</label><input name="tagline" value="${esc(s.tagline||"")}"></div>
 <div class="field wide"><label>DESKRIPSI WEBSITE</label><textarea name="description">${esc(s.description||"")}</textarea></div>
-<div class="field"><label>LINK WHATSAPP</label><input name="whatsapp_link" value="${esc(s.whatsapp_link||"")}" placeholder="https://chat.whatsapp.com/..."></div>
-<div class="field"><label>EMAIL KONTAK</label><input name="contact_email" value="${esc(s.contact_email||"")}" placeholder="Email kontak"></div>
-</div>
-<div class="actions"><button class="btn" type="submit">Simpan Pengaturan →</button></div>
-</form>
-<div class="notice">Perubahan akan dikirim ke server. Tampilan publik mengikuti data yang berhasil disimpan.</div>`;
+<div class="field"><label>LINK WHATSAPP</label><input name="whatsapp_link" value="${esc(s.whatsapp_link||s.whatsapp_url||"")}"></div>
+<div class="field"><label>EMAIL KONTAK</label><input name="contact_email" value="${esc(s.contact_email||"")}"></div>
+</div><div class="actions"><button class="btn">Simpan Pengaturan</button></div></form>`;
 }
-
 function identityPage(){
-const s=state.settings||{};
-return pageHead("Logo & Identitas","Atur nama, logo, dan identitas visual Global Fiction State.")+
-`<form id="identityForm" class="panel">
-<h3>Identitas GFS</h3>
-<div class="form-grid">
-<div class="field"><label>NAMA / BRAND</label><input name="brand_name" value="${esc(s.brand_name||s.site_name||"Global Fiction State")}"></div>
-<div class="field"><label>TEKS LOGO</label><input name="logo_text" value="${esc(s.logo_text||"GFS")}" maxlength="8"></div>
-<div class="field wide"><label>URL LOGO</label><input name="logo_url" value="${esc(s.logo_url||"")}" placeholder="https://..."></div>
+let s=state.settings;
+return head("Logo & Identitas","Atur identitas visual GFS.")+
+`<form class="panel" id="identityForm"><div class="form-grid">
+<div class="field"><label>NAMA BRAND</label><input name="brand_name" value="${esc(s.brand_name||s.site_name||"Global Fiction State")}"></div>
+<div class="field"><label>TEKS LOGO</label><input name="logo_text" value="${esc(s.logo_text||"GFS")}"></div>
+<div class="field wide"><label>URL LOGO</label><input name="logo_url" value="${esc(s.logo_url||"")}"></div>
 <div class="field wide"><label>DESKRIPSI IDENTITAS</label><textarea name="brand_description">${esc(s.brand_description||"")}</textarea></div>
-</div>
-<div class="actions"><button class="btn" type="submit">Simpan Identitas →</button></div>
-</form>
-<div class="panel">
-<h3>Pratinjau Identitas</h3>
-<div class="brand">
-<div class="brand-mark">${esc(s.logo_text||"GFS")}</div>
-<div><strong>${esc(s.brand_name||s.site_name||"GLOBAL FICTION STATE")}</strong><small>GLOBAL FICTION STATE</small></div>
-</div>
-</div>`;
+</div><div class="actions"><button class="btn">Simpan Identitas</button></div></form>`;
 }
-
 function historyPage(){
-const entries=state.content.filter(x=>["history","founder","founders","about"].includes(String(x.section||"").toLowerCase()));
-return pageHead("Sejarah & Founder","Kelola informasi sejarah dan pendiri GFS.",
-`<button class="btn" onclick="openContentEditor()">+ Tambah Konten</button>`)
-+`<div class="notice">Konten yang dibuat di sini disimpan sebagai bagian sejarah atau informasi founder. Pastikan bagian website publik membaca section yang sesuai.</div>
-<div class="list">
-${entries.length?entries.map(x=>`
-<div class="item">
-<div class="item-main"><strong>${esc(x.title||"Tanpa judul")}</strong><small>${esc(x.section||"history")} · ${statusBadge(x.is_published)}</small><div class="faq-preview">${esc(x.content||"")}</div></div>
-<div class="item-actions">
-<button class="btn secondary" onclick="editContent('${esc(x.id)}')">Edit</button>
-<button class="btn danger" onclick="deleteContent('${esc(x.id)}')">Hapus</button>
-</div>
-</div>`).join(""):`<div class="empty">Belum ada konten sejarah atau founder.</div>`}
-</div>`;
+let a=state.content.filter(x=>["history","founder","founders","about"].includes(x.section));
+return head("Sejarah & Founder","Kelola sejarah dan daftar pendiri.",`<button class="btn" onclick="contentEditor()">+ Tambah Konten</button>`)+listContent(a,"content");
 }
-
-function timelinePage(){
-return pageHead("Timeline","Atur perjalanan dan perkembangan Global Fiction State.",
-`<button class="btn" onclick="openTimelineEditor()">+ Tambah Timeline</button>`)
-+`<div class="list">
-${state.timeline.length?state.timeline.map(x=>`
-<div class="item">
-<div class="item-main"><strong>${esc(x.title||x.year||"Timeline")}</strong><small>${esc(x.year||"Tahun tidak diisi")} · ${statusBadge(x.is_published)}</small><div class="faq-preview">${esc(x.description||x.content||"")}</div></div>
-<div class="item-actions">
-<button class="btn secondary" onclick="editTimeline('${esc(x.id)}')">Edit</button>
-<button class="btn danger" onclick="deleteTimeline('${esc(x.id)}')">Hapus</button>
-</div>
-</div>`).join(""):`<div class="empty">Belum ada data timeline.</div>`}
-</div>`;
+function timelinePage(){return head("Timeline","Kelola perjalanan GFS.",`<button class="btn" onclick="timelineEditor()">+ Tambah Timeline</button>`)+listContent(state.timeline,"timeline")}
+function newsPage(){return head("Pengumuman","Kelola informasi terbaru.",`<button class="btn" onclick="newsEditor()">+ Buat Pengumuman</button>`)+listContent(state.news,"news")}
+function faqPage(){return head("FAQ Management","Kelola pertanyaan pengunjung.",`<button class="btn" onclick="faqEditor()">+ Tambah FAQ</button>`)+listContent(state.content.filter(x=>x.section==="faq"),"faq")}
+function alliancesPage(){
+return head("Alliance Groups","Kelola grup aliansi yang ditampilkan pada halaman publik GFS.",`<button class="btn" onclick="allianceEditor()">+ Tambah Alliance</button>`)+
+`<div class="notice">Alliance yang berstatus Published akan muncul di bagian Alliance Network pada website publik. Draft hanya terlihat di portal admin.</div>`+
+listContent(state.alliances,"alliances");
 }
-
-function newsPage(){
-return pageHead("Pengumuman","Buat dan kelola informasi terbaru untuk pengunjung website.",
-`<button class="btn" onclick="openNewsEditor()">+ Buat Pengumuman</button>`)
-+`<div class="list">
-${state.news.length?state.news.map(x=>`
-<div class="item">
-<div class="item-main"><strong>${esc(x.title||"Tanpa judul")}</strong><small>${esc(x.date||x.created_at||"")} · ${statusBadge(x.is_published)}</small><div class="faq-preview">${esc(x.content||x.description||"")}</div></div>
-<div class="item-actions">
-<button class="btn secondary" onclick="editNews('${esc(x.id)}')">Edit</button>
-<button class="btn danger" onclick="deleteNews('${esc(x.id)}')">Hapus</button>
-</div>
-</div>`).join(""):`<div class="empty">Belum ada pengumuman.</div>`}
-</div>`;
+function listContent(items,type){
+if(!items.length)return `<div class="panel empty">Belum ada data. Gunakan tombol tambah untuk membuat data baru.</div>`;
+return `<div class="list">${items.map(x=>`<div class="item"><div class="item-main"><strong>${esc(x.name||x.title||"Tanpa judul")}</strong><small>${esc(x.year||x.section||x.link||"")} · ${badge(x.is_published)}</small><small>${esc(x.description||x.content||"")}</small></div><div class="item-actions"><button class="btn secondary" onclick="editItem('${type}','${esc(x.id)}')">Edit</button><button class="btn danger" onclick="deleteItem('${type}','${esc(x.id)}')">Hapus</button></div></div>`).join("")}</div>`;
 }
-
-function faqPage(){
-const faqs=state.content.filter(x=>x.section==="faq");
-return pageHead("FAQ Management","Kelola pertanyaan yang sering diajukan pengunjung.",
-`<button class="btn" onclick="openFaqEditor()">+ Tambah FAQ</button>`)
-+`<div class="list">
-${faqs.length?faqs.map(x=>`
-<div class="item">
-<div class="item-main"><strong>${esc(x.title||"Pertanyaan")}</strong><small>${statusBadge(x.is_published)}</small><div class="faq-preview">${esc(x.content||"")}</div></div>
-<div class="item-actions">
-<button class="btn secondary" onclick="editFaq('${esc(x.id)}')">Edit</button>
-<button class="btn danger" onclick="deleteContent('${esc(x.id)}')">Hapus</button>
-</div>
-</div>`).join(""):`<div class="empty">Belum ada FAQ. Tambahkan pertanyaan pertama.</div>`}
-</div>`;
-}
-
-function openModal(title,fields,initial={},onSave){
-const old=$("editorModal");
-if(old)old.remove();
-
-const modal=document.createElement("div");
-modal.className="modal";
-modal.id="editorModal";
-
-const fieldHTML=fields.map(f=>{
-const value=initial[f.name]??f.value??"";
-if(f.type==="checkbox"){
-return `<div class="field wide"><div class="check-field"><input type="checkbox" id="modal_${f.name}" name="${f.name}" ${value?"checked":""}><label for="modal_${f.name}">${f.label}</label></div></div>`;
-}
-if(f.type==="textarea"){
-return `<div class="field ${f.wide?"wide":""}"><label>${f.label}</label><textarea name="${f.name}" ${f.required?"required":""} placeholder="${esc(f.placeholder||"")}">${esc(value)}</textarea></div>`;
-}
-return `<div class="field ${f.wide?"wide":""}"><label>${f.label}</label><input name="${f.name}" type="${f.type||"text"}" value="${esc(value)}" ${f.required?"required":""} placeholder="${esc(f.placeholder||"")}"></div>`;
+function modal(title,fields,initial,save){
+document.getElementById("editorModal")?.remove();
+let m=document.createElement("div");
+m.className="modal";m.id="editorModal";
+let html=fields.map(f=>{
+let v=initial[f.name]??f.value??"";
+if(f.type==="checkbox")return `<div class="field wide check"><input type="checkbox" name="${f.name}" ${v?"checked":""}><label>${f.label}</label></div>`;
+if(f.type==="textarea")return `<div class="field ${f.wide?"wide":""}"><label>${f.label}</label><textarea name="${f.name}" ${f.required?"required":""}>${esc(v)}</textarea></div>`;
+return `<div class="field ${f.wide?"wide":""}"><label>${f.label}</label><input name="${f.name}" type="${f.type||"text"}" value="${esc(v)}" ${f.required?"required":""} placeholder="${esc(f.placeholder||"")}"></div>`;
 }).join("");
-
-modal.innerHTML=`
-<div class="modal-box">
-<div class="modal-head"><h2>${title}</h2><button class="btn ghost" type="button" id="closeModal">✕</button></div>
-<form id="modalForm">
-<div class="form-grid">${fieldHTML}</div>
-<div class="actions"><button class="btn" type="submit" id="modalSave">Simpan Perubahan →</button><button class="btn ghost" type="button" id="cancelModal">Batal</button></div>
-<div class="status" id="modalStatus"></div>
-</form>
-</div>`;
-
-document.body.appendChild(modal);
-const close=()=>modal.remove();
-$("closeModal").onclick=close;
-$("cancelModal").onclick=close;
-modal.addEventListener("click",e=>{if(e.target===modal)close()});
-
-$("modalForm").addEventListener("submit",async e=>{
+m.innerHTML=`<div class="modal-box"><div class="modal-head"><h2>${title}</h2><button class="btn ghost" type="button" onclick="this.closest('.modal').remove()">Tutup</button></div><form id="modalForm"><div class="form-grid">${html}</div><div class="actions"><button class="btn" id="modalSave">Simpan</button><button class="btn ghost" type="button" onclick="this.closest('.modal').remove()">Batal</button></div><div class="status" id="modalStatus"></div></form></div>`;
+document.body.append(m);
+$("modalForm").onsubmit=async e=>{
 e.preventDefault();
-const form=e.currentTarget;
-const data=Object.fromEntries(new FormData(form).entries());
-fields.filter(f=>f.type==="checkbox").forEach(f=>{
-data[f.name]=$( "modal_"+f.name).checked;
-});
-const save=$("modalSave");
-const status=$("modalStatus");
-save.disabled=true;
-status.textContent="Menyimpan...";
-try{
-await onSave(data);
-close();
-await refreshData();
-}catch(error){
-status.textContent="Gagal menyimpan: "+error.message;
-save.disabled=false;
+let d=Object.fromEntries(new FormData(e.currentTarget).entries());
+fields.filter(f=>f.type==="checkbox").forEach(f=>d[f.name]=e.currentTarget.elements[f.name].checked);
+$("modalSave").disabled=true;
+$("modalStatus").textContent="Menyimpan...";
+try{await save(d);m.remove();await refresh();notify("Data berhasil disimpan.")}
+catch(err){$("modalStatus").textContent="Gagal: "+err.message;$("modalSave").disabled=false}
+};
 }
-});
+function allianceEditor(item={}){
+modal(item.id?"Edit Alliance":"Tambah Alliance",[
+{name:"name",label:"NAMA GRUP / ALIANSI",required:true,wide:true},
+{name:"description",label:"DESKRIPSI",type:"textarea",wide:true},
+{name:"link",label:"LINK GRUP / WEBSITE",required:true,wide:true,placeholder:"https://..."},
+{name:"logo_url",label:"URL LOGO (OPSIONAL)",wide:true},
+{name:"is_published",label:"Publikasikan alliance",type:"checkbox",value:item.is_published!==false}
+],item,async d=>api("save_alliance",{...d,id:item.id||undefined}));
 }
-
-function openContentEditor(item={}){
-openModal(item.id?"Edit Konten":"Tambah Konten",[
-{name:"section",label:"BAGIAN KONTEN",value:item.section||"history",required:true},
-{name:"title",label:"JUDUL",value:item.title||"",required:true,wide:true},
-{name:"content",label:"ISI KONTEN",type:"textarea",value:item.content||"",wide:true},
-{name:"is_published",label:"Terbitkan konten",type:"checkbox",value:item.is_published!==false}
-],item,async data=>{
-await api("save_content",{...data,id:item.id||undefined,image_url:item.image_url||""});
-});
-}
-
-function editContent(id){
-const item=state.content.find(x=>String(x.id)===String(id));
-if(item)openContentEditor(item);
-}
-
-async function deleteContent(id){
-if(!confirm("Hapus konten ini?"))return;
-try{
-await api("delete_content",{id});
-await refreshData();
-}catch(e){notify("Penghapusan gagal: "+e.message)}
-}
-
-function openTimelineEditor(item={}){
-openModal(item.id?"Edit Timeline":"Tambah Timeline",[
-{name:"year",label:"TAHUN / PERIODE",value:item.year||"",required:true},
-{name:"title",label:"JUDUL",value:item.title||"",required:true,wide:true},
-{name:"description",label:"DESKRIPSI",type:"textarea",value:item.description||item.content||"",wide:true},
-{name:"is_published",label:"Terbitkan timeline",type:"checkbox",value:item.is_published!==false}
-],item,async data=>{
-await api("save_timeline",{...data,id:item.id||undefined});
-});
-}
-
-function editTimeline(id){
-const item=state.timeline.find(x=>String(x.id)===String(id));
-if(item)openTimelineEditor(item);
-}
-
-async function deleteTimeline(id){
-if(!confirm("Hapus timeline ini?"))return;
-try{
-await api("delete_timeline",{id});
-await refreshData();
-}catch(e){notify("Penghapusan gagal: "+e.message)}
-}
-
-function openNewsEditor(item={}){
-openModal(item.id?"Edit Pengumuman":"Buat Pengumuman",[
-{name:"title",label:"JUDUL PENGUMUMAN",value:item.title||"",required:true,wide:true},
-{name:"content",label:"ISI PENGUMUMAN",type:"textarea",value:item.content||item.description||"",wide:true},
-{name:"date",label:"TANGGAL",value:item.date||new Date().toISOString().slice(0,10)},
-{name:"is_published",label:"Terbitkan pengumuman",type:"checkbox",value:item.is_published!==false}
-],item,async data=>{
-await api("save_news",{...data,id:item.id||undefined});
-});
-}
-
-function editNews(id){
-const item=state.news.find(x=>String(x.id)===String(id));
-if(item)openNewsEditor(item);
-}
-
-async function deleteNews(id){
-if(!confirm("Hapus pengumuman ini?"))return;
-try{
-await api("delete_news",{id});
-await refreshData();
-}catch(e){notify("Penghapusan gagal: "+e.message)}
-}
-
-function openFaqEditor(item={}){
-openModal(item.id?"Edit FAQ":"Tambah FAQ",[
-{name:"title",label:"PERTANYAAN",value:item.title||"",required:true,wide:true},
-{name:"content",label:"JAWABAN",type:"textarea",value:item.content||"",wide:true},
-{name:"is_published",label:"Tampilkan FAQ di website",type:"checkbox",value:item.is_published!==false}
-],item,async data=>{
-await api("save_content",{...data,section:"faq",id:item.id||undefined,image_url:""});
-});
-}
-
-function editFaq(id){
-const item=state.content.find(x=>String(x.id)===String(id)&&x.section==="faq");
-if(item)openFaqEditor(item);
-}
-
-$("loginForm").addEventListener("submit",login);
-$("logoutButton").addEventListener("click",logout);
-$("menuButton").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
-
-document.querySelectorAll(".nav button").forEach(button=>{
-button.addEventListener("click",()=>go(button.dataset.page));
-});
-
-$("pageContent").addEventListener("submit",async event=>{
-const form=event.target;
-if(form.id!=="settingsForm"&&form.id!=="identityForm")return;
-event.preventDefault();
-
-const button=form.querySelector('button[type="submit"]');
-const original=button.textContent;
-button.disabled=true;
-button.textContent="Menyimpan...";
-
-try{
-const data=Object.fromEntries(new FormData(form).entries());
-await api("save_settings",data);
+function contentEditor(item={}){
+modal("Konten Website",[
+{name:"title",label:"Judul Konten",value:item.title||"",required:true},
+{name:"section",label:"Bagian",type:"select",value:item.section||"about",options:[
+{value:"about",label:"Tentang"},
+{value:"history",label:"Sejarah"},
+{value:"founder",label:"Founder"},
+{value:"founders",label:"Daftar Founder"},
+{value:"faq",label:"FAQ"}
+]},
+{name:"content",label:"Isi Konten",type:"textarea",value:item.content||"",required:true},
+{name:"sort_order",label:"Urutan Tampilan",type:"number",value:item.sort_order??0}
+],async data=>{
+await api("save_content",{...data,id:item.id||undefined});
 await loadData();
 render();
-notify("Pengaturan berhasil disimpan.");
-}catch(error){
-notify("Gagal menyimpan: "+error.message);
-button.disabled=false;
-button.textContent=original;
-}
 });
-
-(async()=>{
-if(!token)return;
-try{
-await startApp();
-}catch(error){
-token="";
-sessionStorage.removeItem("gfs_admin_token");
-showLogin("Sesi berakhir. Silakan login kembali.");
 }
-})();
+
+function deleteContent(id){
+if(!confirm("Hapus konten ini?"))return;
+api("delete_content",{id}).then(async()=>{
+await loadData();
+render();
+});
+}
+
+function timelineEditor(item={}){
+modal("Kelola Timeline",[
+{name:"year",label:"Tahun",type:"number",value:item.year||"",required:true},
+{name:"title",label:"Judul Peristiwa",value:item.title||"",required:true},
+{name:"description",label:"Deskripsi",type:"textarea",value:item.description||""}
+],async data=>{
+await api("save_timeline",{...data,id:item.id||undefined});
+await loadData();
+render();
+});
+}
+
+function newsEditor(item={}){
+modal("Kelola Berita",[
+{name:"title",label:"Judul Berita",value:item.title||"",required:true},
+{name:"content",label:"Isi Berita",type:"textarea",value:item.content||"",required:true},
+{name:"image_url",label:"URL Gambar",value:item.image_url||""}
+],async data=>{
+await api("save_news",{...data,id:item.id||undefined});
+await loadData();
+render();
+});
+}
+
+function allianceEditor(item={}){
+modal("Alliance Groups",[
+{name:"name",label:"Nama Aliansi",value:item.name||"",required:true},
+{name:"description",label:"Deskripsi",type:"textarea",value:item.description||""},
+{name:"logo_url",label:"URL Logo",value:item.logo_url||""},
+{name:"link",label:"Link Grup",value:item.link||"",required:true},
+{name:"is_published",label:"Publikasikan",type:"checkbox",value:item.is_published??true}
+],async data=>{
+await api("save_alliance",{...data,id:item.id||undefined});
+await loadData();
+render();
+});
+}
+
+function deleteAlliance(id){
+if(!confirm("Hapus aliansi ini?"))return;
+api("delete_alliance",{id}).then(async()=>{
+await loadData();
+render();
+});
+}
+
+async function logout(){
+try{await api("logout",{});}catch(e){}
+sessionStorage.removeItem("gfs_admin_token");
+location.reload();
+}
+
+async function initialize(){
+const token=sessionStorage.getItem("gfs_admin_token");
+if(!token){
+showLogin();
+return;
+}
+try{
+await api("verify",{});
+await loadData();
+render();
+}catch(error){
+sessionStorage.removeItem("gfs_admin_token");
+showLogin();
+}
+}
+
+initialize();
 </script>
 </body>
 </html>
