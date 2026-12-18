@@ -94,7 +94,6 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
-
 <div id="loginScreen" class="login-screen">
 <form class="login-card" id="loginForm">
 <div class="logo">GFS.</div>
@@ -178,7 +177,6 @@ return String(value??"").replace(/[&<>"']/g,c=>({
 function notify(message){
 const old=document.querySelector(".toast");
 if(old)old.remove();
-
 const el=document.createElement("div");
 el.className="toast";
 el.textContent=message;
@@ -212,11 +210,17 @@ throw new Error("Respons server bukan JSON yang valid.");
 }
 
 if(!response.ok){
-throw new Error(result?.message||result?.error||"Server error: "+response.status);
+const error=new Error(result?.message||result?.error||"Server error: "+response.status);
+error.status=response.status;
+throw error;
 }
 
 if(!result)throw new Error("Respons server kosong.");
-if(result.success===false)throw new Error(result.message||"Permintaan gagal.");
+if(result.success===false){
+const error=new Error(result.message||"Permintaan gagal.");
+error.status=response.status;
+throw error;
+}
 
 return result;
 }catch(error){
@@ -231,6 +235,13 @@ async function api(action,data={}){
 return request(action,{action,token,data});
 }
 
+function isPasswordError(error){
+const message=String(error.message||"").toLowerCase();
+return error.status===401||
+error.status===403||
+/wrong password|invalid password|incorrect password|kata sandi salah|password salah|unauthorized/.test(message);
+}
+
 async function login(event){
 event.preventDefault();
 
@@ -239,7 +250,7 @@ const status=$("loginStatus");
 const password=$("password").value.trim();
 
 if(!password){
-status.textContent="Password wajib diisi.";
+status.textContent="Kata sandi wajib diisi.";
 return;
 }
 
@@ -250,7 +261,7 @@ status.textContent="Menghubungkan ke server...";
 try{
 const result=await request("login",{
 action:"login",
-password
+password:password
 });
 
 if(!result.token){
@@ -260,20 +271,22 @@ throw new Error(result.message||"Server tidak mengembalikan token login.");
 token=result.token;
 sessionStorage.setItem("gfs_admin_token",token);
 
+status.textContent="Login berhasil. Memuat dashboard...";
 await startApp();
 
 $("password").value="";
 status.textContent="";
 }catch(error){
-console.error("Login error:",error);
+console.error("GFS Login Error:",error);
 
 token="";
 sessionStorage.removeItem("gfs_admin_token");
-
 $("app").classList.add("hidden");
 $("loginScreen").classList.remove("hidden");
 
-status.textContent=error.message||"Login gagal. Periksa koneksi server.";
+status.textContent=isPasswordError(error)
+?"Kata sandi salah. Silakan coba kembali."
+:"Login gagal: "+(error.message||"Terjadi kesalahan server.");
 }finally{
 button.disabled=false;
 button.textContent="Masuk ke Portal →";
@@ -304,7 +317,6 @@ state.timeline=Array.isArray(result.timeline)?result.timeline:[];
 state.news=Array.isArray(result.news)?result.news:[];
 
 const allianceResult=await api("get_alliances");
-
 state.alliances=allianceResult.alliances||allianceResult.data||[];
 
 if(!Array.isArray(state.alliances)){
@@ -487,6 +499,7 @@ $("modalWrap").classList.remove("hidden");
 function closeModal(){
 $("modalWrap").classList.add("hidden");
 editorCallback=null;
+$("modalFields").innerHTML="";
 }
 
 function contentEditor(item={}){
@@ -534,6 +547,7 @@ openEditor("Alliance Groups",[
 {name:"link",label:"Link Aliansi",required:true},
 {name:"is_published",label:"Publikasikan",type:"checkbox",value:true}
 ],item,async data=>{
+
 await api("save_alliance",{...data,id:item.id||undefined});
 });
 }
@@ -558,70 +572,195 @@ data[element.name]=element.checked;
 return data;
 }
 
-async function refreshPage(message){
+async function saveForm(event){
+event.preventDefault();
+
+const form=event.target;
+const formId=form.id;
+const submitButton=form.querySelector('[type="submit"]');
+
+if(submitButton)submitButton.disabled=true;
+
+try{
+const data=formValues(form);
+
+if(formId==="settingsForm"||formId==="identityForm"){
+await api("save_settings",data);
 await loadData();
 render();
-notify(message);
+notify("Pengaturan berhasil disimpan.");
+return;
 }
 
-async function saveForm(event){
-  event.preventDefault();
-
-  const form = event.target;
-  const formId = form.id;
-
-  try {
-    if(formId === "settingsForm"){
-      const data = formValues(form);
-      await api("save_settings", data);
-      notify("Pengaturan berhasil disimpan");
-      await loadData();
-      render();
-      return;
-    }
-
-    if(formId === "identityForm"){
-      const data = formValues(form);
-      await api("save_settings", data);
-      notify("Identitas berhasil disimpan");
-      await loadData();
-      render();
-      return;
-    }
-
-    if(formId === "editorForm"){
-      const data = formValues(form);
-      const type = data.type;
-      const id = data.id;
-
-      const actions = {
-        content: "save_content",
-        timeline: "save_timeline",
-        news: "save_news",
-        alliance: "save_alliance"
-      };
-
-      const action = actions[type];
-
-      if(!action){
-        throw new Error("Jenis data tidak dikenal");
-      }
-
-      delete data.type;
-      delete data.id;
-
-      await api(action, {
-        ...data,
-        ...(id ? {id} : {})
-      });
-
-      closeModal();
-      notify("Data berhasil disimpan");
-      await loadData();
-      render();
-    }
-  } catch(error){
-    console.error("Save form error:", error);
-    notify(error.message || "Gagal menyimpan data");
-  }
+if(formId==="editorForm"){
+if(typeof editorCallback!=="function"){
+throw new Error("Fungsi penyimpanan editor tidak ditemukan.");
 }
+
+const callback=editorCallback;
+await callback(data);
+
+closeModal();
+await loadData();
+render();
+notify("Data berhasil disimpan.");
+}
+}catch(error){
+console.error("Save form error:",error);
+notify(error.message||"Gagal menyimpan data.");
+}finally{
+if(submitButton)submitButton.disabled=false;
+}
+}
+
+async function deleteItem(type,id){
+const actions={
+content:"delete_content",
+timeline:"delete_timeline",
+news:"delete_news",
+alliances:"delete_alliance"
+};
+
+const action=actions[type];
+
+if(!action||!id){
+notify("Data tidak valid.");
+return;
+}
+
+if(!confirm("Yakin ingin menghapus data ini?"))return;
+
+try{
+await api(action,{id});
+await loadData();
+render();
+notify("Data berhasil dihapus.");
+}catch(error){
+console.error(error);
+notify(error.message||"Gagal menghapus data.");
+}
+}
+
+async function logout(){
+try{
+await api("logout");
+}catch(error){
+console.warn(error);
+}finally{
+token="";
+sessionStorage.removeItem("gfs_admin_token");
+$("app").classList.add("hidden");
+$("loginScreen").classList.remove("hidden");
+$("password").value="";
+$("loginStatus").textContent="";
+closeModal();
+}
+}
+
+function bindEvents(){
+$("loginForm").addEventListener("submit",login);
+$("editorForm").addEventListener("submit",saveForm);
+$("modalClose").addEventListener("click",closeModal);
+$("modalCancel").addEventListener("click",closeModal);
+$("logoutButton").addEventListener("click",logout);
+
+$("modalWrap").addEventListener("click",event=>{
+if(event.target===$("modalWrap"))closeModal();
+});
+
+document.addEventListener("submit",event=>{
+if(["settingsForm","identityForm"].includes(event.target.id)){
+saveForm(event);
+}
+});
+
+document.addEventListener("click",event=>{
+const nav=event.target.closest("[data-page]");
+if(nav){
+navigate(nav.dataset.page);
+return;
+}
+
+const quick=event.target.closest("[data-quick]");
+if(quick){
+navigate(quick.dataset.quick);
+return;
+}
+
+const add=event.target.closest("[data-add]");
+if(add){
+const editors={
+content:contentEditor,
+timeline:timelineEditor,
+news:newsEditor,
+alliances:allianceEditor
+};
+editors[add.dataset.add]?.({});
+return;
+}
+
+const edit=event.target.closest("[data-edit]");
+if(edit){
+const type=edit.dataset.edit;
+const id=edit.dataset.id;
+
+const collections={
+content:state.content,
+timeline:state.timeline,
+news:state.news,
+alliances:state.alliances
+};
+
+const editors={
+content:contentEditor,
+timeline:timelineEditor,
+news:newsEditor,
+alliances:allianceEditor
+};
+
+const item=collections[type]?.find(x=>String(x.id)===String(id));
+
+if(!item){
+notify("Data tidak ditemukan.");
+return;
+}
+
+editors[type]?.(item);
+return;
+}
+
+const del=event.target.closest("[data-delete]");
+if(del){
+deleteItem(del.dataset.delete,del.dataset.id);
+}
+});
+}
+
+async function initialize(){
+bindEvents();
+
+if(!token)return;
+
+try{
+await startApp();
+}catch(error){
+console.error("Initialization error:",error);
+token="";
+sessionStorage.removeItem("gfs_admin_token");
+$("app").classList.add("hidden");
+$("loginScreen").classList.remove("hidden");
+}
+}
+
+window.addEventListener("error",event=>{
+console.error("JavaScript error:",event.error||event.message);
+});
+
+window.addEventListener("unhandledrejection",event=>{
+console.error("Promise error:",event.reason);
+});
+
+initialize();
+</script>
+</body>
+</html>
