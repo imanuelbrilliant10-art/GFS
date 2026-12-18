@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -32,7 +31,7 @@ button{cursor:pointer}
 .btn.secondary{background:#273244;color:#e6eaf0}
 .btn.danger{background:#512d34;color:#ffd9d9}
 .btn.small{font-size:11px;padding:8px 11px}
-.status{font-size:12px;color:var(--red);min-height:20px;margin-top:12px;line-height:1.6}
+.status{font-size:12px;color:var(--red);min-height:20px;margin-top:12px;line-height:1.6;overflow-wrap:anywhere}
 .app{min-height:100vh}
 .sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#0e141e;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;z-index:5;overflow-y:auto}
 .side-brand{font-size:24px;padding:0 12px 30px}
@@ -71,7 +70,7 @@ button{cursor:pointer}
 .close{background:none;border:0;color:var(--muted);font-size:25px}
 .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
 .check-row{display:flex;align-items:center;gap:10px;margin:16px 0;color:#c6cfda;font-size:13px}
-.toast{position:fixed;bottom:24px;right:24px;background:#202b3b;border:1px solid var(--line);padding:14px 18px;border-radius:6px;z-index:40;font-size:13px;box-shadow:0 10px 35px #0008;max-width:calc(100vw - 35px)}
+.toast{position:fixed;bottom:24px;right:24px;background:#202b3b;border:1px solid var(--line);padding:14px 18px;border-radius:6px;z-index:40;font-size:13px;box-shadow:0 10px 35px #0008;max-width:calc(100vw - 35px);overflow-wrap:anywhere}
 @media(max-width:850px){
 .sidebar{width:70px;padding:20px 8px}
 .side-brand{font-size:16px;padding:5px 4px 28px}
@@ -125,7 +124,6 @@ button{cursor:pointer}
 <button class="nav" id="logoutButton"><span class="nav-icon">↪</span> Keluar</button>
 </div>
 </aside>
-
 <main class="main">
 <header class="topbar">
 <h2 id="pageTitle">Overview</h2>
@@ -233,12 +231,16 @@ error.status=response.status;
 throw error;
 }
 
-if(!result){
+if(result===null||result===undefined){
 throw new Error("Server tidak memberikan respons.");
 }
 
-if(result.success===false){
-const error=new Error(result.message||result.error||"Permintaan gagal.");
+if(result.success===false||result.ok===false||result.error){
+const error=new Error(
+typeof result.error==="string"
+?result.error
+:result.message||result.error?.message||"Permintaan gagal."
+);
 error.status=response.status;
 throw error;
 }
@@ -268,7 +270,7 @@ const message=String(error.message||"").toLowerCase();
 
 return error.status===401||
 error.status===403||
-/wrong password|invalid password|incorrect password|kata sandi salah|password salah/.test(message);
+/wrong password|invalid password|incorrect password|kata sandi salah|password salah|unauthorized|invalid credentials/.test(message);
 }
 
 async function login(event){
@@ -276,7 +278,7 @@ event.preventDefault();
 
 const button=$("loginButton");
 const status=$("loginStatus");
-const password=$("password").value.trim();
+const password=$("password").value;
 
 if(!password){
 status.textContent="Kata sandi wajib diisi.";
@@ -299,7 +301,7 @@ if(!newToken){
 throw new Error(result.message||"Token login tidak ditemukan dalam respons server.");
 }
 
-token=newToken;
+token=String(newToken);
 sessionStorage.setItem("gfs_admin_token",token);
 
 status.textContent="Login berhasil. Memuat dashboard...";
@@ -321,6 +323,7 @@ $("loginScreen").classList.remove("hidden");
 status.textContent=isPasswordError(error)
 ?"Kata sandi salah. Silakan coba kembali."
 :"Login gagal: "+(error.message||"Terjadi kesalahan.");
+
 }finally{
 button.disabled=false;
 button.textContent="Masuk ke Portal →";
@@ -328,17 +331,34 @@ button.textContent="Masuk ke Portal →";
 }
 
 async function startApp(){
+if(!token)throw new Error("Token admin tidak ditemukan.");
+
 const result=await api("verify");
 
-if(result.valid===false||result.data?.valid===false){
+const verified=
+result.valid===true||
+result.data?.valid===true||
+result.verified===true||
+result.data?.verified===true;
+
+const rejected=
+result.valid===false||
+result.data?.valid===false||
+result.verified===false||
+result.data?.verified===false;
+
+if(rejected){
 throw new Error(result.message||"Sesi admin tidak valid.");
+}
+
+if(!verified&&result.success!==true){
+throw new Error("Respons verifikasi sesi tidak dikenali.");
 }
 
 await loadData();
 
 $("loginScreen").classList.add("hidden");
 $("app").classList.remove("hidden");
-
 navigate("overview");
 }
 
@@ -348,6 +368,10 @@ const data=result.data&&typeof result.data==="object"
 ?result.data
 :result;
 
+if(data.success===false||data.error){
+throw new Error(data.message||data.error||"Gagal memuat data admin.");
+}
+
 state.settings=data.settings||{};
 state.content=Array.isArray(data.content)?data.content:[];
 state.timeline=Array.isArray(data.timeline)?data.timeline:[];
@@ -355,15 +379,23 @@ state.news=Array.isArray(data.news)?data.news:[];
 
 const allianceResult=await api("get_alliances");
 
-const allianceData=allianceResult.alliances||
+const allianceData=
+allianceResult.alliances||
 allianceResult.data?.alliances||
 allianceResult.data||
 [];
 
-state.alliances=Array.isArray(allianceData)?allianceData:[];
+if(!Array.isArray(allianceData)){
+throw new Error("Format data Alliance Groups tidak sesuai.");
+}
+
+state.alliances=allianceData;
 }
 
 function navigate(page){
+const allowed=["overview","settings","identity","content","timeline","news","alliances"];
+if(!allowed.includes(page))return;
+
 currentPage=page;
 
 document.querySelectorAll(".nav[data-page]").forEach(button=>{
@@ -565,272 +597,114 @@ function contentEditor(item={}){
 openEditor("Konten Website",[
 {name:"title",label:"Judul Konten",required:true},
 {name:"section",label:"Bagian",type:"select",options:[
-{value:"about",label:"Tentang"},
-{value:"history",label:"Sejarah"},
-{value:"founder",label:"Founder"},
-{value:"founders",label:"Daftar Founder"},
-{value:"faq",label:"FAQ"}
+{value:"overview",label:"Overview"},
+{value:"government",label:"Government"},
+{value:"economy",label:"Economy"},
+{value:"military",label:"Military"},
+{value:"diplomacy",label:"Diplomacy"}
 ]},
-{name:"content",label:"Isi Konten",type:"textarea",required:true},
-{name:"sort_order",label:"Urutan",type:"number"}
-],item,async data=>{
-await api("save_content",{...data,id:item.id||undefined});
+{name:"content",label:"Isi Konten",type:"textarea",required:true}
+],async(data)=>{
+await api("save_content",data);
+await loadData();
+closeEditor();
 });
 }
 
 function timelineEditor(item={}){
-openEditor("Timeline Universe",[
+openEditor("Timeline",[
 {name:"year",label:"Tahun",type:"number",required:true},
-{name:"title",label:"Judul Peristiwa",required:true},
-{name:"description",label:"Deskripsi",type:"textarea"}
-],item,async data=>{
-await api("save_timeline",{...data,id:item.id||undefined});
+{name:"title",label:"Judul",required:true},
+{name:"description",label:"Deskripsi",type:"textarea"},
+{name:"content",label:"Isi Sejarah",type:"textarea"}
+],async(data)=>{
+await api("save_timeline",{...data,id:item.id});
+await loadData();
+closeEditor();
 });
 }
 
 function newsEditor(item={}){
 openEditor("Berita Universe",[
 {name:"title",label:"Judul Berita",required:true},
-{name:"content",label:"Isi Berita",type:"textarea"
-
- 
-,required:true},
-{name:"image_url",label:"URL Gambar"}
-],item,async data=>{
-await api("save_news",{...data,id:item.id||undefined});
+{name:"category",label:"Kategori"},
+{name:"date",label:"Tanggal",type:"date"},
+{name:"content",label:"Isi Berita",type:"textarea",required:true},
+{name:"image",label:"URL Gambar"}
+],async(data)=>{
+await api("save_news",{...data,id:item.id});
+await loadData();
+closeEditor();
 });
 }
 
 function allianceEditor(item={}){
 openEditor("Alliance Groups",[
 {name:"name",label:"Nama Aliansi",required:true},
+{name:"tag",label:"Tag Aliansi"},
 {name:"description",label:"Deskripsi",type:"textarea"},
-{name:"logo_url",label:"URL Logo"},
-{name:"link",label:"Link Aliansi",required:true},
-{name:"is_published",label:"Publikasikan",type:"checkbox",value:true}
-],item,async data=>{
-await api("save_alliance",{...data,id:item.id||undefined});
-});
-}
-
-function formValues(form){
-const data={};
-
-new FormData(form).forEach((value,key)=>{
-const element=form.elements.namedItem(key);
-
-if(element&&element.type==="number"){
-data[key]=value===""?null:Number(value);
-}else{
-data[key]=value;
-}
-});
-
-form.querySelectorAll('input[type="checkbox"][name]').forEach(element=>{
-data[element.name]=element.checked;
-});
-
-return data;
-}
-
-async function saveForm(event){
-event.preventDefault();
-
-const form=event.target;
-const button=form.querySelector('[type="submit"]');
-
-if(button)button.disabled=true;
-
-try{
-const data=formValues(form);
-
-if(form.id==="settingsForm"||form.id==="identityForm"){
-await api("save_settings",data);
+{name:"members",label:"Jumlah Anggota",type:"number"},
+{name:"status",label:"Status",type:"select",options:[
+{value:"active",label:"Aktif"},
+{value:"inactive",label:"Tidak Aktif"}
+]}
+],async(data)=>{
+await api("save_alliance",{...data,id:item.id});
 await loadData();
-render();
-notify("Pengaturan berhasil disimpan.");
-return;
-}
-
-if(form.id==="editorForm"){
-if(typeof editorCallback!=="function"){
-throw new Error("Fungsi penyimpanan editor tidak ditemukan.");
-}
-
-const callback=editorCallback;
-await callback(data);
-
-closeModal();
-await loadData();
-render();
-notify("Data berhasil disimpan.");
-}
-}catch(error){
-console.error("GFS SAVE ERROR:",error);
-notify(error.message||"Gagal menyimpan data.");
-}finally{
-if(button)button.disabled=false;
-}
+closeEditor();
+});
 }
 
 async function deleteItem(type,id){
+if(!confirm("Yakin ingin menghapus data ini?"))return;
 const actions={
 content:"delete_content",
 timeline:"delete_timeline",
 news:"delete_news",
-alliances:"delete_alliance"
+alliance:"delete_alliance"
 };
-
-const action=actions[type];
-
-if(!action||!id){
-notify("Data tidak valid atau ID tidak ditemukan.");
-return;
-}
-
-if(!confirm("Yakin ingin menghapus data ini?"))return;
-
 try{
-await api(action,{id});
+await api(actions[type],{id});
 await loadData();
-render();
-notify("Data berhasil dihapus.");
+notify("Data berhasil dihapus");
 }catch(error){
-console.error("GFS DELETE ERROR:",error);
-notify(error.message||"Gagal menghapus data.");
+notify(error.message||"Gagal menghapus data","error");
 }
 }
 
 async function logout(){
 try{
 await api("logout");
-}catch(error){
-console.warn("Logout server:",error);
-}finally{
-token="";
-sessionStorage.removeItem("gfs_admin_token");
-$("app").classList.add("hidden");
-$("loginScreen").classList.remove("hidden");
-$("password").value="";
-$("loginStatus").textContent="";
-closeModal();
-}
+}catch(error){}
+localStorage.removeItem("gfs_token");
+location.reload();
 }
 
-function bindEvents(){
-$("loginForm").addEventListener("submit",login);
-$("editorForm").addEventListener("submit",saveForm);
+document.getElementById("logoutBtn")?.addEventListener("click",logout);
 
-$("modalClose").addEventListener("click",closeModal);
-$("modalCancel").addEventListener("click",closeModal);
-$("logoutButton").addEventListener("click",logout);
-
-$("modalWrap").addEventListener("click",event=>{
-if(event.target===$("modalWrap"))closeModal();
-});
-
-document.addEventListener("submit",event=>{
-if(event.target.id==="settingsForm"||event.target.id==="identityForm"){
-saveForm(event);
-}
-});
-
-document.addEventListener("click",event=>{
-const nav=event.target.closest("[data-page]");
-
-if(nav){
-navigate(nav.dataset.page);
-return;
-}
-
-const quickButton=event.target.closest("[data-quick]");
-
-if(quickButton){
-navigate(quickButton.dataset.quick);
-return;
-}
-
-const addButton=event.target.closest("[data-add]");
-
-if(addButton){
-const editors={
-content:contentEditor,
-timeline:timelineEditor,
-news:newsEditor,
-alliances:allianceEditor
-};
-
-editors[addButton.dataset.add]?.({});
-return;
-}
-
-const editButton=event.target.closest("[data-edit]");
-
-if(editButton){
-const type=editButton.dataset.edit;
-const id=editButton.dataset.id;
-
-const collections={
-content:state.content,
-timeline:state.timeline,
-news:state.news,
-alliances:state.alliances
-};
-
-const editors={
-content:contentEditor,
-timeline:timelineEditor,
-news:newsEditor,
-alliances:allianceEditor
-};
-
-const item=collections[type]?.find(entry=>String(entry.id)===String(id));
-
-if(!item){
-notify("Data yang ingin diedit tidak ditemukan.");
-return;
-}
-
-editors[type]?.(item);
-return;
-}
-
-const deleteButton=event.target.closest("[data-delete]");
-
-if(deleteButton){
-deleteItem(deleteButton.dataset.delete,deleteButton.dataset.id);
-}
-});
-}
-
-async function initialize(){
-bindEvents();
-
-if(!token)return;
-
+async function init(){
 try{
-await startApp();
+const token=localStorage.getItem("gfs_token");
+if(!token){
+showLogin();
+return;
+}
+const result=await api("verify");
+if(!result||result.valid!==true){
+localStorage.removeItem("gfs_token");
+showLogin();
+return;
+}
+showDashboard();
+await loadData();
 }catch(error){
-console.error("GFS SESSION ERROR:",error);
-
-token="";
-sessionStorage.removeItem("gfs_admin_token");
-
-$("app").classList.add("hidden");
-$("loginScreen").classList.remove("hidden");
-$("loginStatus").textContent="Sesi berakhir. Silakan login kembali.";
+console.error(error);
+showLogin();
+notify(error.message||"Gagal memuat admin","error");
 }
 }
 
-window.addEventListener("error",event=>{
-console.error("GFS JAVASCRIPT ERROR:",event.error||event.message);
-});
-
-window.addEventListener("unhandledrejection",event=>{
-console.error("GFS PROMISE ERROR:",event.reason);
-});
-
-initialize();
+init();
 </script>
 </body>
 </html>
