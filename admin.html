@@ -761,6 +761,21 @@ console.error("Promise error:",event.reason);
 });
 
 initialize();
+  console.log("GFS SCRIPT AKTIF");
+
+window.addEventListener("load",()=>{
+  console.log("GFS HALAMAN SELESAI DIMUAT");
+
+  const loginForm=document.getElementById("loginForm");
+
+  console.log("LOGIN FORM:",loginForm);
+
+  if(loginForm){
+    loginForm.addEventListener("submit",()=>{
+      console.log("TOMBOL LOGIN TERDETEKSI");
+    });
+  }
+});
 </script>
 </body>
 </html>
