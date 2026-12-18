@@ -90,7 +90,6 @@ button{cursor:pointer}
 .item{align-items:flex-start;flex-direction:column}
 .item-actions{width:100%}
 .modal{padding:19px}
-.top-actions .pill{display:none}
 }
 </style>
 </head>
@@ -126,7 +125,6 @@ button{cursor:pointer}
 <button class="nav" id="logoutButton"><span class="nav-icon">↪</span> Keluar</button>
 </div>
 </aside>
-
 <main class="main">
 <header class="topbar">
 <h2 id="pageTitle">Overview</h2>
@@ -221,7 +219,6 @@ if(!result)throw new Error("Respons server kosong.");
 if(result.success===false)throw new Error(result.message||"Permintaan gagal.");
 
 return result;
-
 }catch(error){
 if(error.name==="AbortError")throw new Error("Koneksi ke server timeout.");
 throw error;
@@ -267,7 +264,6 @@ await startApp();
 
 $("password").value="";
 status.textContent="";
-
 }catch(error){
 console.error("Login error:",error);
 
@@ -278,7 +274,6 @@ $("app").classList.add("hidden");
 $("loginScreen").classList.remove("hidden");
 
 status.textContent=error.message||"Login gagal. Periksa koneksi server.";
-
 }finally{
 button.disabled=false;
 button.textContent="Masuk ke Portal →";
@@ -543,145 +538,90 @@ await api("save_alliance",{...data,id:item.id||undefined});
 });
 }
 
+function formValues(form){
+const data={};
+
+new FormData(form).forEach((value,key)=>{
+const element=form.elements.namedItem(key);
+
+if(element&&element.type==="number"){
+data[key]=value===""?null:Number(value);
+}else{
+data[key]=value;
+}
+});
+
+form.querySelectorAll('input[type="checkbox"][name]').forEach(element=>{
+data[element.name]=element.checked;
+});
+
+return data;
+}
+
 async function refreshPage(message){
 await loadData();
 render();
 notify(message);
 }
 
-async function deleteItem(type,id){
-if(!confirm("Yakin ingin menghapus data ini?"))return;
+async function saveForm(event){
+  event.preventDefault();
 
-const actions={
-content:"delete_content",
-timeline:"delete_timeline",
-news:"delete_news",
-alliances:"delete_alliance"
-};
+  const form = event.target;
+  const formId = form.id;
 
-try{
-await api(actions[type],{id});
-await refreshPage("Data berhasil dihapus.");
-}catch(error){
-console.error(error);
-notify(error.message||"Gaga
-l menyimpan data.");
-} finally {
-  button.disabled = false;
-  button.textContent = original;
-}
-}
-
-$("loginForm").addEventListener("submit", login);
-
-$("pageContent").addEventListener("submit", saveForm);
-$("editorForm").addEventListener("submit", saveForm);
-
-document.querySelectorAll(".nav[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    navigate(button.dataset.page);
-  });
-});
-
-$("pageContent").addEventListener("click", event => {
-  const quickButton = event.target.closest("[data-quick]");
-
-  if (quickButton) {
-    navigate(quickButton.dataset.quick);
-    return;
-  }
-
-  const addButton = event.target.closest("[data-add]");
-
-  if (addButton) {
-    const type = addButton.dataset.add;
-
-    if (type === "content") contentEditor();
-    else if (type === "timeline") timelineEditor();
-    else if (type === "news") newsEditor();
-    else if (type === "alliances") allianceEditor();
-
-    return;
-  }
-
-  const editButton = event.target.closest("[data-edit]");
-
-  if (editButton) {
-    const type = editButton.dataset.edit;
-    const id = editButton.dataset.id;
-    const item = (state[type] || []).find(
-      entry => String(entry.id) === String(id)
-    );
-
-    if (!item) {
-      notify("Data tidak ditemukan.");
+  try {
+    if(formId === "settingsForm"){
+      const data = formValues(form);
+      await api("save_settings", data);
+      notify("Pengaturan berhasil disimpan");
+      await loadData();
+      render();
       return;
     }
 
-    if (type === "content") contentEditor(item);
-    else if (type === "timeline") timelineEditor(item);
-    else if (type === "news") newsEditor(item);
-    else if (type === "alliances") allianceEditor(item);
+    if(formId === "identityForm"){
+      const data = formValues(form);
+      await api("save_settings", data);
+      notify("Identitas berhasil disimpan");
+      await loadData();
+      render();
+      return;
+    }
 
-    return;
-  }
+    if(formId === "editorForm"){
+      const data = formValues(form);
+      const type = data.type;
+      const id = data.id;
 
-  const deleteButton = event.target.closest("[data-delete]");
+      const actions = {
+        content: "save_content",
+        timeline: "save_timeline",
+        news: "save_news",
+        alliance: "save_alliance"
+      };
 
-  if (deleteButton) {
-    deleteItem(
-      deleteButton.dataset.delete,
-      deleteButton.dataset.id
-    );
-  }
-});
+      const action = actions[type];
 
-$("modalClose").addEventListener("click", closeModal);
-$("modalCancel").addEventListener("click", closeModal);
+      if(!action){
+        throw new Error("Jenis data tidak dikenal");
+      }
 
-$("modalWrap").addEventListener("click", event => {
-  if (event.target === $("modalWrap")) closeModal();
-});
+      delete data.type;
+      delete data.id;
 
-$("logoutButton").addEventListener("click", async () => {
-  try {
-    await api("logout");
-  } catch (error) {
-    console.warn("Logout server:", error);
-  }
+      await api(action, {
+        ...data,
+        ...(id ? {id} : {})
+      });
 
-  token = "";
-  sessionStorage.removeItem("gfs_admin_token");
-
-  $("app").classList.add("hidden");
-  $("loginScreen").classList.remove("hidden");
-  $("password").value = "";
-  $("loginStatus").textContent = "";
-
-  notify("Berhasil keluar.");
-});
-
-async function initialize() {
-  if (!token) {
-    $("loginScreen").classList.remove("hidden");
-    $("app").classList.add("hidden");
-    return;
-  }
-
-  try {
-    await startApp();
-  } catch (error) {
-    console.error("Session error:", error);
-
-    token = "";
-    sessionStorage.removeItem("gfs_admin_token");
-
-    $("app").classList.add("hidden");
-    $("loginScreen").classList.remove("hidden");
+      closeModal();
+      notify("Data berhasil disimpan");
+      await loadData();
+      render();
+    }
+  } catch(error){
+    console.error("Save form error:", error);
+    notify(error.message || "Gagal menyimpan data");
   }
 }
-
-initialize();
-</script>
-</body>
-</html>
