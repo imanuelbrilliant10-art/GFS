@@ -60,9 +60,11 @@ button{cursor:pointer}
 .item{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:17px;display:flex;align-items:center;justify-content:space-between;gap:15px}
 .item h4{margin:0 0 6px;font-size:14px}
 .item p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.item-info{min-width:0;flex:1}
 .item-actions{display:flex;gap:7px;flex-wrap:wrap}
 .pill{font-size:10px;padding:5px 8px;border-radius:20px;background:#263346;color:#aebbd0}
 .pill.live{background:#1b3b31;color:#9de0bd}
+.pill.off{background:#512d34;color:#ffd9d9}
 .empty{padding:35px;text-align:center;border:1px dashed var(--line);border-radius:7px;color:var(--muted);font-size:13px}
 .modal-wrap{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:18px;z-index:20}
 .modal{width:min(570px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:25px}
@@ -71,7 +73,11 @@ button{cursor:pointer}
 .close{background:none;border:0;color:var(--muted);font-size:25px}
 .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
 .check-row{display:flex;align-items:center;gap:10px;margin:16px 0;color:#c6cfda;font-size:13px}
+.check-row input{accent-color:var(--gold)}
 .toast{position:fixed;bottom:24px;right:24px;background:#202b3b;border:1px solid var(--line);padding:14px 18px;border-radius:6px;z-index:40;font-size:13px;box-shadow:0 10px 35px #0008;max-width:calc(100vw - 35px);overflow-wrap:anywhere}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.quick-card{text-align:left;color:inherit;cursor:pointer;width:100%}
+.quick-card:hover{border-color:var(--gold)}
 @media(max-width:850px){
 .sidebar{width:70px;padding:20px 8px}
 .side-brand{font-size:16px;padding:5px 4px 28px}
@@ -91,6 +97,7 @@ button{cursor:pointer}
 .item-actions{width:100%}
 .modal{padding:19px}
 .top-actions .pill{display:none}
+.login-card{padding:25px}
 }
 </style>
 </head>
@@ -161,14 +168,17 @@ button{cursor:pointer}
 
 const SUPABASE_URL = "https://atqnjybtwsyrchxscofv.supabase.co";
 const SUPABASE_KEY = "sb_publishable_5ScjrvvK5vLMduRLP40YJg_QI1KO6Dd";
-const FUNCTION_URL = SUPABASE_URL + "/functions/v1/smart-handler";
+const FUNCTION_URL = SUPABASE_URL + "/functions/v1/gfs-admin-login";
 
 const $ = id => document.getElementById(id);
 
 let token = sessionStorage.getItem("gfs_admin_token") || "";
 let busy = false;
+let currentPage = "overview";
+let editorType = "";
+let editorItem = null;
 
-let state = {
+const state = {
     settings: {},
     content: [],
     timeline: [],
@@ -176,16 +186,62 @@ let state = {
     alliances: []
 };
 
-let currentPage = "overview";
-let editorCallback = null;
+const configs = {
+    content: {
+        title: "Konten Website",
+        button: "Tambah Konten",
+        action: "save_content",
+        fields: [
+            {name:"section",label:"Bagian",type:"text",required:true},
+            {name:"title",label:"Judul",type:"text",required:true},
+            {name:"content",label:"Isi Konten",type:"textarea"},
+            {name:"image_url",label:"URL Gambar",type:"url"}
+        ],
+        remove: "delete_content"
+    },
+    timeline: {
+        title: "Timeline Universe",
+        button: "Tambah Timeline",
+        action: "save_timeline",
+        fields: [
+            {name:"year",label:"Tahun",type:"text",required:true},
+            {name:"title",label:"Judul Peristiwa",type:"text",required:true},
+            {name:"description",label:"Deskripsi",type:"textarea"}
+        ],
+        remove: "delete_timeline"
+    },
+    news: {
+        title: "Berita Universe",
+        button: "Tambah Berita",
+        action: "save_news",
+        fields: [
+            {name:"title",label:"Judul Berita",type:"text",required:true},
+            {name:"content",label:"Isi Berita",type:"textarea",required:true},
+            {name:"image_url",label:"URL Gambar",type:"url"}
+        ],
+        remove: "delete_news"
+    },
+    alliances: {
+        title: "Alliance Groups",
+        button: "Tambah Aliansi",
+        action: "save_alliance",
+        fields: [
+            {name:"name",label:"Nama Aliansi",type:"text",required:true},
+            {name:"description",label:"Deskripsi",type:"textarea"},
+            {name:"link",label:"Link Website / Grup",type:"url"},
+            {name:"logo_url",label:"URL Logo",type:"url"}
+        ],
+        remove: "delete_alliance"
+    }
+};
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
     }[char]));
 }
 
@@ -197,7 +253,6 @@ function notify(message) {
     element.className = "toast";
     element.textContent = message;
     document.body.appendChild(element);
-
     setTimeout(() => element.remove(), 3500);
 }
 
@@ -232,41 +287,34 @@ async function request(payload) {
         }
 
         if (!response.ok) {
-            const message =
+            const error = new Error(
                 result?.message ||
-                (typeof result?.error === "string" ? result.error : "") ||
-                "Server memberikan HTTP " + response.status;
-
-            const error = new Error(message);
+                result?.error ||
+                "Server memberikan HTTP " + response.status
+            );
             error.status = response.status;
             throw error;
         }
 
-        if (result === null || result === undefined) {
-            throw new Error("Server tidak memberikan respons.");
-        }
+        if (!result) throw new Error("Server tidak memberikan respons.");
 
-        if (result.success === false || result.ok === false || result.error) {
+        if (result.success === false || result.error) {
             throw new Error(
                 typeof result.error === "string"
                     ? result.error
-                    : result.message || result.error?.message || "Permintaan gagal."
+                    : result.message || "Permintaan gagal."
             );
         }
 
         return result;
-
     } catch (error) {
         if (error.name === "AbortError") {
             throw new Error("Koneksi ke server timeout.");
         }
-
         if (error instanceof TypeError) {
-            throw new Error("Gagal menghubungi Supabase. Periksa koneksi internet atau CORS Edge Function.");
+            throw new Error("Gagal menghubungi Supabase. Periksa koneksi internet dan CORS.");
         }
-
         throw error;
-
     } finally {
         clearTimeout(timeout);
     }
@@ -276,15 +324,9 @@ async function api(action, data = {}) {
     return request({
         action,
         token,
+        ...data,
         data
     });
-}
-
-function isPasswordError(error) {
-    const message = String(error.message || "").toLowerCase();
-
-    return error.status === 401 ||
-        /wrong password|invalid password|incorrect password|kata sandi salah|password salah|invalid credentials/.test(message);
 }
 
 function showLogin() {
@@ -299,12 +341,11 @@ function showDashboard() {
 
 async function login(event) {
     event.preventDefault();
-
     if (busy) return;
 
     const button = $("loginButton");
     const status = $("loginStatus");
-    const password = $("password").value.trim();
+    const password = $("password").value;
 
     if (!password) {
         status.textContent = "Kata sandi wajib diisi.";
@@ -322,37 +363,26 @@ async function login(event) {
             password
         });
 
-        const newToken =
-            result.token ||
-            result.data?.token ||
-            result.result?.token;
-
-        if (!newToken) {
-            throw new Error(result.message || "Token login tidak ditemukan dalam respons server.");
+        if (!result.token) {
+            throw new Error("Token login tidak ditemukan.");
         }
 
-        token = String(newToken);
+        token = String(result.token);
         sessionStorage.setItem("gfs_admin_token", token);
 
-        status.textContent = "Login berhasil. Memuat dashboard...";
-
         await startApp();
-
         $("password").value = "";
         status.textContent = "";
-
+        notify("Login berhasil.");
     } catch (error) {
         console.error("GFS LOGIN ERROR:", error);
-
         token = "";
         sessionStorage.removeItem("gfs_admin_token");
-
         showLogin();
 
-        status.textContent = isPasswordError(error)
+        status.textContent = error.status === 401
             ? "Kata sandi salah. Silakan coba kembali."
-            : "Login gagal: " + (error.message || "Terjadi kesalahan.");
-
+            : "Login gagal: " + error.message;
     } finally {
         busy = false;
         button.disabled = false;
@@ -364,24 +394,8 @@ async function startApp() {
     if (!token) throw new Error("Token admin tidak ditemukan.");
 
     const result = await api("verify");
-    const data = result.data && typeof result.data === "object"
-        ? result.data
-        : result;
-
-    const verified =
-        data.valid === true ||
-        data.verified === true ||
-        data.authenticated === true ||
-        result.success === true;
-
-    const rejected =
-        data.valid === false ||
-        data.verified === false ||
-        data.authenticated === false ||
-        result.success === false;
-
-    if (rejected || !verified) {
-        throw new Error(result.message || "Sesi admin tidak valid.");
+    if (result.success !== true) {
+        throw new Error("Sesi admin tidak valid.");
     }
 
     await loadData();
@@ -391,43 +405,37 @@ async function startApp() {
 
 async function loadData() {
     const result = await api("get_admin_data");
-    const data = result.data && typeof result.data === "object"
-        ? result.data
-        : result;
 
-    if (data.success === false || data.error) {
-        throw new Error(data.message || data.error || "Gagal memuat data admin.");
+    if (result.success !== true) {
+        throw new Error(result.message || "Gagal mengambil data dashboard.");
     }
 
-    state.settings = data.settings || {};
-    state.content = Array.isArray(data.content) ? data.content : [];
-    state.timeline = Array.isArray(data.timeline) ? data.timeline : [];
-    state.news = Array.isArray(data.news) ? data.news : [];
+    state.settings = result.settings || {};
+    state.content = Array.isArray(result.content) ? result.content : [];
+    state.timeline = Array.isArray(result.timeline) ? result.timeline : [];
+    state.news = Array.isArray(result.news) ? result.news : [];
+    state.alliances = Array.isArray(result.alliances) ? result.alliances : [];
+}
 
-    const allianceResult = await api("get_alliances");
-
-    const allianceData =
-        allianceResult.alliances ||
-        allianceResult.data?.alliances ||
-        allianceResult.data ||
-        [];
-
-    if (!Array.isArray(allianceData)) {
-        throw new Error("Format data Alliance Groups tidak sesuai.");
+async function logout() {
+    try {
+        if (token) await api("logout");
+    } catch (error) {
+        console.error("Logout error:", error);
     }
 
-    state.alliances = allianceData;
+    token = "";
+    sessionStorage.removeItem("gfs_admin_token");
+    showLogin();
+    $("password").value = "";
+    $("loginStatus").textContent = "";
+    notify("Sesi admin telah berakhir.");
 }
 
 function navigate(page) {
     const allowed = [
-        "overview",
-        "settings",
-        "identity",
-        "content",
-        "timeline",
-        "news",
-        "alliances"
+        "overview","settings","identity",
+        "content","timeline","news","alliances"
     ];
 
     if (!allowed.includes(page)) return;
@@ -439,16 +447,16 @@ function navigate(page) {
     });
 
     const titles = {
-        overview: "Overview",
-        settings: "Pengaturan Website",
-        identity: "Identitas GFS",
-        content: "Konten Website",
-        timeline: "Timeline Universe",
-        news: "Berita Universe",
-        alliances: "Alliance Groups"
+        overview:"Overview",
+        settings:"Pengaturan Website",
+        identity:"Identitas GFS",
+        content:"Konten Website",
+        timeline:"Timeline Universe",
+        news:"Berita Universe",
+        alliances:"Alliance Groups"
     };
 
-    $("pageTitle").textContent = titles[page] || "Admin";
+    $("pageTitle").textContent = titles[page];
     render();
 }
 
@@ -461,7 +469,7 @@ function render() {
         root.innerHTML = settingsPage();
     } else if (currentPage === "identity") {
         root.innerHTML = identityPage();
-    } else if (["content", "timeline", "news", "alliances"].includes(currentPage)) {
+    } else if (configs[currentPage]) {
         root.innerHTML = listPage(currentPage);
     }
 }
@@ -480,138 +488,269 @@ function overviewPage() {
         <div class="stat"><span>Alliance Groups</span><strong>${state.alliances.length}</strong></div>
     </div>
     <div class="section-title"><h3>Akses Cepat</h3></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
-        ${quick("content", "▤", "Konten Website", "Kelola isi halaman")}
-        ${quick("timeline", "◷", "Timeline", "Atur sejarah universe")}
-        ${quick("news", "▧", "Berita", "Publikasikan informasi")}
-        ${quick("alliances", "♧", "Alliance Groups", "Kelola jaringan aliansi")}
+    <div class="quick-grid">
+        ${quick("content","▤","Konten Website","Kelola isi halaman")}
+        ${quick("timeline","◷","Timeline","Atur sejarah universe")}
+        ${quick("news","▧","Berita","Publikasikan informasi")}
+        ${quick("alliances","♧","Alliance Groups","Kelola jaringan aliansi")}
     </div>`;
 }
 
 function quick(page, icon, title, description) {
     return `
-    <button class="card" data-quick="${page}" style="text-align:left;color:inherit;cursor:pointer">
+    <button class="card quick-card" data-quick="${page}" type="button">
         <div style="font-size:22px;color:var(--gold)">${icon}</div>
         <h3>${title}</h3>
         <p class="muted">${description}</p>
     </button>`;
 }
 
-function field(name, label, value = "", type = "text") {
+function field(name, label, value = "", type = "text", required = false) {
+    const req = required ? "required" : "";
+    if (type === "textarea") {
+        return `
+        <div class="field">
+            <label for="field-${name}">${label}</label>
+            <textarea id="field-${name}" name="${name}" ${req}>${escapeHTML(value)}</textarea>
+        </div>`;
+    }
+
     return `
     <div class="field">
-        <label>${label}</label>
-        ${type === "textarea"
-            ? `<textarea name="${name}">${escapeHTML(value)}</textarea>`
-            : `<input name="${name}" type="${type}" value="${escapeHTML(value)}">`}
+        <label for="field-${name}">${label}</label>
+        <input id="field-${name}" name="${name}" type="${type}" value="${escapeHTML(value)}" ${req}>
     </div>`;
 }
 
 function settingsPage() {
-    const settings = state.settings;
-
+    const s = state.settings;
     return `
     <div class="card">
         <h3>Pengaturan Website</h3>
-        <p class="muted">Atur informasi utama website.</p>
+        <p class="muted">Atur nama dan informasi utama website GFS.</p>
         <form id="settingsForm">
-            ${field("site_name", "Nama Website", settings.site_name)}
-            ${field("tagline", "Tagline", settings.tagline)}
-            ${field("description", "Deskripsi Website", settings.description, "textarea")}
-            ${field("whatsapp_link", "Link WhatsApp", settings.whatsapp_link)}
-            ${field("contact_email", "Email Kontak", settings.contact_email)}
+            ${field("site_name","Nama Website",s.site_name,"text",true)}
+            ${field("tagline","Tagline",s.tagline)}
+            ${field("whatsapp_url","Link WhatsApp",s.whatsapp_url,"url")}
             <button class="btn" type="submit">Simpan Pengaturan</button>
         </form>
     </div>`;
 }
 
-function identityPage() {
-    const settings = state.settings;
 
+function identityPage() {
+    const s = state.settings;
     return `
     <div class="card">
-        <h3>Identitas GFS</h3>
-        <p class="muted">Kelola identitas visual dan nama brand.</p>
+        <h3>Identitas Website</h3>
+        <p class="muted">Atur logo dan favicon website GFS.</p>
         <form id="identityForm">
-            ${field("brand_name", "Nama Brand", settings.brand_name)}
-            ${field("logo_text", "Teks Logo", settings.logo_text)}
-            ${field("logo_url", "URL Logo", settings.logo_url)}
-            ${field("favicon_url", "URL Favicon", settings.favicon_url)}
-            ${field("brand_description", "Deskripsi Brand", settings.brand_description, "textarea")}
+            ${field("site_name","Nama Website",s.site_name,"text",true)}
+            ${field("tagline","Tagline Website",s.tagline)}
+            ${field("logo_url","URL Logo",s.logo_url,"url")}
+            ${field("favicon_url","URL Favicon",s.favicon_url,"url")}
             <button class="btn" type="submit">Simpan Identitas</button>
         </form>
     </div>`;
 }
 
 function listPage(type) {
-    const config = {
-        content: { title: "Konten Website", button: "Tambah Konten", items: state.content },
-timeline: { title: "Timeline Universe", button: "Tambah Timeline", items: state.timeline },
-news: { title: "Berita Universe", button: "Tambah Berita", items: state.news },
-alliances: { title: "Alliance Groups", button: "Tambah Aliansi", items: state.alliances }
-};
+    const config = configs[type];
+    const items = state[type] || [];
 
-return `
-<div class="section-title">
-    <h3>${config.title}</h3>
-    <button class="btn" data-add="${type}">+ ${config.button}</button>
-</div>
-<div class="list">
-    ${config.items.length
-        ? config.items.map(item => itemCard(type, item)).join("")
-        : '<div class="empty">Belum ada data.</div>'}
-</div>`;
+    return `
+    <div class="section-title">
+        <div>
+            <h3>${config.title}</h3>
+            <p class="muted">${items.length} data tersimpan.</p>
+        </div>
+        <button class="btn" data-add="${type}" type="button">
+            + ${config.button}
+        </button>
+    </div>
+    <div class="list">
+        ${items.length ? items.map(item => itemCard(type,item)).join("") :
+        `<div class="empty">Belum ada data. Silakan tambahkan data baru.</div>`}
+    </div>`;
 }
 
 function itemCard(type, item) {
-    const title = item.title || item.name || item.year || "Tanpa judul";
-    const description = item.description || item.content || "";
+    const config = configs[type];
+    const title = item.title || item.name || item.year || "Tanpa Judul";
+    const description = item.content || item.description || item.section || "";
+    const published = item.is_published === true;
+
     return `
-    <div class="item-card">
+    <div class="item">
         <div class="item-info">
             <h4>${escapeHTML(title)}</h4>
-            <p>${escapeHTML(description)}</p>
+            <p>${escapeHTML(description).slice(0,180)}</p>
+            <span class="pill ${published ? "live" : "off"}">
+                ${published ? "Dipublikasikan" : "Draft"}
+            </span>
         </div>
         <div class="item-actions">
-            <button class="btn btn-secondary" data-edit="${type}" data-id="${escapeHTML(item.id || "")}">Edit</button>
-            <button class="btn btn-danger" data-delete="${type}" data-id="${escapeHTML(item.id || "")}">Hapus</button>
+            <button class="btn secondary small"
+                data-edit="${type}" data-id="${escapeHTML(item.id)}" type="button">
+                Edit
+            </button>
+            <button class="btn danger small"
+                data-delete="${type}" data-id="${escapeHTML(item.id)}" type="button">
+                Hapus
+            </button>
         </div>
     </div>`;
 }
 
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
+function openEditor(type, item = null) {
+    if (!configs[type]) return;
+
+    editorType = type;
+    editorItem = item ? {...item} : null;
+
+    const config = configs[type];
+    $("modalTitle").textContent = item ? "Edit " + config.title : config.button;
+
+    $("modalFields").innerHTML = config.fields.map(f =>
+        field(f.name,f.label,item?.[f.name] ?? "",f.type || "text",!!f.required)
+    ).join("") + `
+        <label class="check-row">
+            <input type="checkbox" name="is_published"
+                ${item?.is_published === true ? "checked" : ""}>
+            Publikasikan data
+        </label>`;
+
+    $("modalWrap").classList.remove("hidden");
 }
 
-function render() {
-    const app = document.getElementById("app");
-    if (!app) return;
+function closeEditor() {
+    $("modalWrap").classList.add("hidden");
+    $("editorForm").reset();
+    $("modalFields").innerHTML = "";
+    editorType = "";
+    editorItem = null;
+}
 
-    if (!state.token) {
-        app.innerHTML = loginPage();
-        return;
+async function saveEditor(event) {
+    event.preventDefault();
+
+    if (busy || !configs[editorType]) return;
+
+    const type = editorType;
+    const config = configs[type];
+    const form = $("editorForm");
+    const formData = new FormData(form);
+    const values = {};
+
+    for (const [key,value] of formData.entries()) {
+        values[key] = value;
     }
 
-    app.innerHTML = dashboardPage();
+    values.is_published = form.querySelector('[name="is_published"]').checked;
+
+    if (editorItem?.id !== undefined) {
+        values.id = editorItem.id;
+    }
+
+    const button = $("modalSave");
+    busy = true;
+    button.disabled = true;
+    button.textContent = "Menyimpan...";
+
+    try {
+        await api(config.action, values);
+        closeEditor();
+        await loadData();
+        render();
+        notify("Data berhasil disimpan.");
+    } catch (error) {
+        console.error("SAVE ERROR:", error);
+        notify("Gagal menyimpan: " + error.message);
+    } finally {
+        busy = false;
+        button.disabled = false;
+        button.textContent = "Simpan Perubahan";
+    }
 }
 
-document.addEventListener("click", async event => {
+async function saveSettings(event) {
+    event.preventDefault();
+    if (busy) return;
+
+    const form = $("settingsForm");
+    const values = Object.fromEntries(new FormData(form).entries());
+
+    busy = true;
+
+    try {
+        await api("save_settings", values);
+        await loadData();
+        render();
+        notify("Pengaturan berhasil disimpan.");
+    } catch (error) {
+        console.error("SETTINGS ERROR:", error);
+        notify("Gagal menyimpan pengaturan: " + error.message);
+    } finally {
+        busy = false;
+    }
+}
+
+async function saveIdentity(event) {
+    event.preventDefault();
+    if (busy) return;
+
+    const form = $("identityForm");
+    const values = Object.fromEntries(new FormData(form).entries());
+
+    busy = true;
+
+    try {
+        await api("save_settings", values);
+        await loadData();
+        render();
+        notify("Identitas website berhasil diperbarui.");
+    } catch (error) {
+        console.error("IDENTITY ERROR:", error);
+        notify("Gagal menyimpan identitas: " + error.message);
+    } finally {
+        busy = false;
+    }
+}
+
+async function deleteItem(type, id) {
+    const config = configs[type];
+    if (!config || !id || busy) return;
+
+    const item = state[type].find(entry => String(entry.id) === String(id));
+    const name = item?.title || item?.name || item?.year || "data ini";
+
+    if (!confirm(`Yakin ingin menghapus "${name}"?`)) return;
+
+    busy = true;
+
+    try {
+        await api(config.remove, {id});
+        await loadData();
+        render();
+        notify("Data berhasil dihapus.");
+    } catch (error) {
+        console.error("DELETE ERROR:", error);
+        notify("Gagal menghapus: " + error.message);
+    } finally {
+        busy = false;
+    }
+}
+
+document.addEventListener("click", event => {
     const nav = event.target.closest("[data-page]");
     if (nav) {
-        state.page = nav.dataset.page;
-        render();
+        navigate(nav.dataset.page);
         return;
     }
 
-    const logoutButton = event.target.closest("[data-logout]");
-    if (logoutButton) {
-        await logout();
+    const quickButton = event.target.closest("[data-quick]");
+    if (quickButton) {
+        navigate(quickButton.dataset.quick);
         return;
     }
 
@@ -624,42 +763,59 @@ document.addEventListener("click", async event => {
     const editButton = event.target.closest("[data-edit]");
     if (editButton) {
         const type = editButton.dataset.edit;
-        const id = editButton.dataset.id;
-        const item = (state[type] || []).find(entry => String(entry.id) === String(id));
-        if (item) openEditor(type, item);
+        const item = state[type]?.find(entry =>
+            String(entry.id) === String(editButton.dataset.id)
+        );
+
+        if (item) openEditor(type,item);
         return;
     }
 
     const deleteButton = event.target.closest("[data-delete]");
     if (deleteButton) {
-        const type = deleteButton.dataset.delete;
-        const id = deleteButton.dataset.id;
-        if (!confirm("Yakin ingin menghapus data ini?")) return;
-
-        const actions = {
-            content: "delete_content",
-            timeline: "delete_timeline",
-            news: "delete_news",
-            alliances: "delete_alliance"
-        };
-
-        try {
-            await api(actions[type], { id });
-            await loadData();
-            render();
-        } catch (error) {
-            showMessage(error.message, "error");
-        }
+        deleteItem(deleteButton.dataset.delete,deleteButton.dataset.id);
     }
 });
 
-document.addEventListener("submit", async event => {
-    if (event.target.id === "loginForm") {
-        event.preventDefault();
-        const password = event.target.password.value;
-        await login(password);
+$("loginForm").addEventListener("submit", login);
+$("editorForm").addEventListener("submit", saveEditor);
+$("logoutButton").addEventListener("click", logout);
+$("modalClose").addEventListener("click", closeEditor);
+$("modalCancel").addEventListener("click", closeEditor);
+
+$("modalWrap").addEventListener("click", event => {
+    if (event.target === $("modalWrap")) closeEditor();
+});
+
+$("pageContent").addEventListener("submit", event => {
+    if (event.target.id === "settingsForm") {
+        saveSettings(event);
+    }
+
+    if (event.target.id === "identityForm") {
+        saveIdentity(event);
     }
 });
+
+async function init() {
+    if (!token) {
+        showLogin();
+        return;
+    }
+
+    try {
+        await startApp();
+    } catch (error) {
+        console.error("SESSION INIT ERROR:", error);
+
+        token = "";
+        sessionStorage.removeItem("gfs_admin_token");
+        showLogin();
+
+        $("loginStatus").textContent =
+            "Sesi sebelumnya tidak valid atau gagal dimuat. Silakan login kembali.";
+    }
+}
 
 init();
 </script>
