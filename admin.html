@@ -1,430 +1,537 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090a0c">
+<meta name="theme-color" content="#0b0e14">
 <title>GFS — Admin Portal</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#090a0c;--panel:#111317;--line:#292b30;--gold:#d8b56b;--muted:#92959d;--white:#f5f3ed}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);min-height:100vh}
+:root{--bg:#0b0e14;--panel:#121824;--panel2:#192231;--gold:#c6a76a;--text:#f2f0eb;--muted:#8d98a8;--line:#283344;--red:#d56d6d;--green:#73b995}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 20%,#302516,#090a0c 68%)}
-.login-card{width:100%;max-width:420px;padding:32px;background:var(--panel);border:1px solid #51432d;border-radius:15px}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:30px}
-.mark{width:45px;height:45px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:Georgia;font-size:18px}
-.brand strong{font-size:13px;letter-spacing:1px}
-.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:5px}
-.eyebrow{color:var(--gold);font-size:9px;letter-spacing:2.5px;font-weight:800;margin-bottom:10px}
-h1{font-size:25px;margin-bottom:9px}
-.sub{font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:24px}
-label{display:block;font-size:10px;color:#bbb8ae;margin:0 0 8px}
-input,textarea,select{width:100%;background:#0b0d10;border:1px solid var(--line);border-radius:7px;padding:12px;color:white;outline:none;font-size:12px}
-input:focus,textarea:focus,select:focus{border-color:var(--gold)}
-textarea{min-height:110px;resize:vertical;line-height:1.6}
-.field{margin-bottom:15px}
-.btn{border:1px solid transparent;border-radius:7px;padding:11px 15px;background:var(--gold);color:#17130c;font-size:11px;font-weight:800}
-.btn:hover{filter:brightness(1.08)}
-.btn:disabled{opacity:.5}
-.btn.full{width:100%;padding:14px}
-.btn.secondary{background:#25282e;color:#eee;border-color:#393d44}
-.btn.danger{background:#512c2c;color:#ffe1e1}
-.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
-.status{font-size:11px;color:var(--gold);margin-top:13px;min-height:18px;line-height:1.6}
-.layout{display:flex;min-height:100vh}
-.sidebar{width:245px;flex-shrink:0;background:#0d0f12;border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column}
-.side-brand{display:flex;align-items:center;gap:10px;padding:0 8px 24px;border-bottom:1px solid var(--line)}
-.side-brand .mark{width:38px;height:38px}
-.side-brand strong{font-size:13px;letter-spacing:1px}
-.side-brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-top:4px}
-.nav-label{font-size:9px;letter-spacing:2px;color:#70747c;padding:24px 10px 10px}
-.nav button{display:block;width:100%;text-align:left;border:0;background:none;color:#aeb0b5;border-radius:7px;padding:12px;margin:3px 0;font-size:11px}
-.nav button:hover,.nav button.active{background:#282217;color:var(--gold)}
-.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:17px}
-.owner{padding:14px;border:1px solid #806536;background:linear-gradient(130deg,#302515,#17140f);border-radius:9px;margin-bottom:14px}
-.owner small{font-size:8px;color:#b49a6c;letter-spacing:1.5px}
-.owner strong{display:block;color:#f0d49a;font:20px 'Playfair Display';letter-spacing:2px;margin-top:4px}
-.side-bottom p{font-size:10px;color:var(--muted);margin-bottom:10px}
-.main{flex:1;min-width:0}
-.topbar{height:66px;background:#0c0e11;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
-.topbar strong{font-size:13px}
-.topbar small{font-size:10px;color:var(--muted)}
-.mobile-menu{display:none;background:none;border:1px solid var(--line);color:white;padding:8px 10px;border-radius:6px}
-.content{padding:30px;max-width:1250px;margin:auto}
-.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:24px}
-.page-head h1{font:27px 'Playfair Display';margin:0 0 7px}
-.page-head p{font-size:11px;color:var(--muted);line-height:1.7}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
-.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
-.stat small{font-size:10px;color:var(--muted)}
-.stat strong{display:block;font-size:27px;color:var(--gold);margin-top:9px}
-.panel{margin-bottom:15px}
-.panel h3{font-size:13px;margin-bottom:16px}
-.panel p{font-size:11px;color:var(--muted);line-height:1.7}
-.welcome{background:linear-gradient(115deg,#2a2215,#131519 75%);border:1px solid #51432d;border-radius:10px;padding:22px;margin-bottom:16px}
-.welcome h2{font:23px 'Playfair Display';margin-bottom:8px}
-.welcome p{font-size:11px;color:#b7b1a5;line-height:1.8}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
-.list{display:grid;gap:9px}
-.item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111419;border:1px solid var(--line);border-radius:8px;padding:14px}
-.item-main{min-width:0;flex:1}
-.item strong{font-size:11px;overflow-wrap:anywhere}
-.item small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
-.item-actions{display:flex;gap:6px;flex-shrink:0}
-.item-actions .btn{padding:8px 10px;font-size:10px}
-.empty{padding:24px;text-align:center;color:var(--muted);font-size:11px}
-.notice{padding:12px;border:1px solid #51452e;background:#211c13;color:#d9c28d;border-radius:8px;font-size:10px;line-height:1.7;margin-bottom:15px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.wide{grid-column:1/-1}
-.check{display:flex;align-items:center;gap:8px}
-.check input{width:auto;accent-color:var(--gold)}
-.check label{margin:0}
-.modal{position:fixed;inset:0;z-index:50;background:#000c;display:grid;place-items:center;padding:16px}
-.modal-box{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:var(--panel);border:1px solid #484039;border-radius:12px;padding:22px}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.modal-head h2{font:21px 'Playfair Display'}
-.toast{position:fixed;right:18px;bottom:18px;background:#1a211c;border:1px solid #35523c;color:#b5e0c0;padding:12px 15px;border-radius:8px;font-size:11px;z-index:90;max-width:90vw}
-@media(max-width:950px){.cards{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:760px){
-.sidebar{position:fixed;z-index:30;left:-260px;top:0;bottom:0;width:245px;transition:left .25s;box-shadow:15px 0 40px #0008}
-.sidebar.open{left:0}
-.mobile-menu{display:block}
-.topbar{padding:0 15px}
-.content{padding:22px 15px}
-.form-grid{grid-template-columns:1fr}
-.wide{grid-column:auto}
-.page-head{flex-direction:column}
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,#263448,transparent 65%)}
+.login-card{width:min(420px,100%);padding:36px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 25px 80px #0006}
+.logo{font-family:'Playfair Display',serif;color:var(--gold);font-size:29px;letter-spacing:3px}
+.login-card h1{font-family:'Playfair Display',serif;font-size:29px;margin:32px 0 8px}
+.muted{color:var(--muted);line-height:1.7;font-size:13px}
+.field{display:grid;gap:8px;margin:17px 0}
+.field label{font-size:12px;color:#b8c0cc;font-weight:700}
+.field input,.field textarea,.field select{width:100%;padding:13px;background:#0d131d;border:1px solid var(--line);border-radius:5px;color:white;outline:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold)}
+.field textarea{min-height:110px;resize:vertical}
+.btn{border:0;padding:12px 17px;border-radius:5px;background:var(--gold);color:#151515;font-weight:800}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.block{width:100%}
+.btn.secondary{background:#273244;color:#e6eaf0}
+.btn.danger{background:#512d34;color:#ffd9d9}
+.btn.small{font-size:11px;padding:8px 11px}
+.status{font-size:12px;color:var(--red);min-height:20px;margin-top:12px}
+.app{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#0e141e;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;z-index:5}
+.side-brand{font-family:'Playfair Display',serif;color:var(--gold);font-size:24px;letter-spacing:2px;padding:0 12px 30px}
+.side-label{font-size:10px;color:#657184;letter-spacing:2px;padding:12px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px;border-radius:5px;color:#aeb8c7;font-size:13px;border:0;background:none;text-align:left;width:100%;margin:2px 0}
+.nav:hover,.nav.active{background:#202b3b;color:var(--gold)}
+.side-bottom{margin-top:auto}
+.main{margin-left:245px;min-height:100vh}
+.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 35px;background:#0b0e14e8;position:sticky;top:0;z-index:4;backdrop-filter:blur(15px)}
+.topbar h2{font-family:'Playfair Display',serif;font-size:22px;margin:0}
+.top-actions{display:flex;gap:10px;align-items:center}
+.content{padding:32px;max-width:1250px;margin:auto}
+.welcome{margin-bottom:28px}
+.welcome small{color:var(--gold);letter-spacing:2px;text-transform:uppercase;font-size:10px}
+.welcome h1{font-family:'Playfair Display',serif;font-size:34px;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:25px}
+.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:20px}
+.stat span{font-size:12px;color:var(--muted)}
+.stat strong{display:block;font-size:30px;margin-top:12px;font-family:'Playfair Display',serif;color:var(--gold)}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 16px}
+.section-title h3{font-family:'Playfair Display',serif;font-size:22px;margin:0}
+.list{display:grid;gap:12px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:17px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.item h4{margin:0 0 6px;font-size:14px}
+.item p{margin:0;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.item-actions{display:flex;gap:7px;flex-wrap:wrap}
+.pill{font-size:10px;padding:5px 8px;border-radius:20px;background:#263346;color:#aebbd0}
+.pill.live{background:#1b3b31;color:#9de0bd}
+.empty{padding:35px;text-align:center;border:1px dashed var(--line);border-radius:7px;color:var(--muted);font-size:13px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.modal-wrap{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:18px;z-index:20}
+.modal{width:min(570px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:25px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h3{font-family:'Playfair Display',serif;font-size:23px;margin:0}
+.close{background:none;border:0;color:var(--muted);font-size:25px}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+.check-row{display:flex;align-items:center;gap:10px;margin:16px 0;color:#c6cfda;font-size:13px}
+.toast{position:fixed;bottom:24px;right:24px;background:#202b3b;border:1px solid var(--line);padding:14px 18px;border-radius:6px;z-index:40;font-size:13px;box-shadow:0 10px 35px #0008}
+.mobile-menu{display:none}
+@media(max-width:850px){
+.sidebar{width:70px;padding:20px 8px}
+.side-brand{font-size:16px;padding:5px 4px 28px}
+.side-label{display:none}
+.nav{justify-content:center;font-size:0;padding:14px 5px}
+.nav .nav-icon{font-size:17px}
+.side-bottom .nav{font-size:0}
+.main{margin-left:70px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.content{padding:22px 16px}
+.topbar{padding:0 18px}
+}
+@media(max-width:520px){
+.topbar{height:65px}
+.topbar h2{font-size:19px}
+.welcome h1{font-size:28px}
 .item{align-items:flex-start;flex-direction:column}
 .item-actions{width:100%}
-.item-actions .btn{flex:1}
+.form-grid{grid-template-columns:1fr}
+.modal{padding:19px}
 }
-@media(max-width:420px){.cards{gap:8px}.stat{padding:13px}.stat strong{font-size:23px}.login-card{padding:24px}}
 </style>
 </head>
 <body>
-<section class="login" id="loginScreen">
-<div class="login-card">
-<div class="brand">
-<div class="mark">GFS</div>
-<div><strong>GLOBAL FICTION STATE</strong><small>ADMINISTRATION PORTAL</small></div>
-</div>
-<div class="eyebrow">SECURE ADMIN ACCESS</div>
-<h1>Admin Access</h1>
-<p class="sub">Masuk untuk mengelola website dan jaringan aliansi Global Fiction State.</p>
-<form id="loginForm">
-<div class="field">
-<label>KATA SANDI ADMIN</label>
-<input id="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
-</div>
-<button class="btn full" id="loginButton">Masuk ke Portal →</button>
-</form>
-<div class="status" id="loginStatus"></div>
-</div>
-</section>
 
-<div class="layout hidden" id="app">
-<aside class="sidebar" id="sidebar">
-<div class="side-brand">
-<div class="mark">GFS</div>
-<div><strong>GFS PORTAL</strong><small>ADMINISTRATION</small></div>
+<div id="loginScreen" class="login-screen">
+<form class="login-card" id="loginForm">
+<div class="logo">GFS.</div>
+<h1>Admin Portal</h1>
+<p class="muted">Masuk untuk mengelola Global Fiction State.</p>
+<div class="field">
+<label for="password">ADMIN PASSWORD</label>
+<input id="password" type="password" placeholder="Masukkan password admin" autocomplete="current-password" required>
 </div>
-<div class="nav-label">WORKSPACE</div>
-<nav class="nav">
-<button class="active" data-page="overview">◈ &nbsp; Overview</button>
-<button data-page="settings">⚙ &nbsp; Pengaturan Website</button>
-<button data-page="identity">◇ &nbsp; Logo & Identitas</button>
-<button data-page="history">▤ &nbsp; Sejarah & Founder</button>
-<button data-page="timeline">◷ &nbsp; Timeline</button>
-<button data-page="news">▧ &nbsp; Pengumuman</button>
-<button data-page="faq">? &nbsp; FAQ Management</button>
-<button data-page="alliances">♧ &nbsp; Alliance Groups</button>
-</nav>
+<button class="btn block" id="loginButton" type="submit">Masuk ke Portal →</button>
+<div class="status" id="loginStatus" role="status"></div>
+</form>
+</div>
+
+<div id="app" class="app hidden">
+<aside class="sidebar">
+<div class="side-brand">GFS.</div>
+<div class="side-label">MAIN MENU</div>
+<button class="nav active" data-page="overview"><span class="nav-icon">▦</span> Overview</button>
+<button class="nav" data-page="settings"><span class="nav-icon">⚙</span> Pengaturan</button>
+<button class="nav" data-page="identity"><span class="nav-icon">◇</span> Identitas</button>
+<button class="nav" data-page="content"><span class="nav-icon">▤</span> Konten Website</button>
+<button class="nav" data-page="timeline"><span class="nav-icon">◷</span> Timeline</button>
+<button class="nav" data-page="news"><span class="nav-icon">▧</span> Berita</button>
+<button class="nav" data-page="alliances"><span class="nav-icon">♧</span> Alliance Groups</button>
 <div class="side-bottom">
-<div class="owner"><small>CREATED & OWNED BY</small><strong>CHRIS</strong><small>GLOBAL FICTION STATE · OWNER</small></div>
-<p>Global Fiction State · Admin Portal</p>
-<button class="btn secondary full" id="logoutButton">Keluar dari Portal ↗</button>
+<button class="nav" id="logoutButton"><span class="nav-icon">↪</span> Keluar</button>
 </div>
 </aside>
 <main class="main">
 <header class="topbar">
-<div style="display:flex;align-items:center;gap:12px">
-<button class="mobile-menu" id="menuButton">☰</button>
-<strong id="topTitle">Overview</strong>
-</div>
-<small>● GFS ADMINISTRATOR</small>
+<h2 id="pageTitle">Overview</h2>
+<div class="top-actions"><span class="pill live">● Admin Session</span></div>
 </header>
-<div class="content" id="pageContent"></div>
+<div class="content" id="pageContent">
+<div class="empty">Memuat dashboard...</div>
+</div>
 </main>
+</div>
+
+<div class="modal-wrap hidden" id="modalWrap">
+<div class="modal">
+<div class="modal-head">
+<h3 id="modalTitle">Edit Data</h3>
+<button class="close" id="modalClose" type="button">×</button>
+</div>
+<form id="editorForm">
+<div id="modalFields"></div>
+<div class="modal-actions">
+<button class="btn secondary" type="button" id="modalCancel">Batal</button>
+<button class="btn" type="submit" id="modalSave">Simpan Perubahan</button>
+</div>
+</form>
+</div>
 </div>
 
 <script>
 const SUPABASE_URL="https://atqnjybtwsyrchxscofv.supabase.co";
 const SUPABASE_KEY="sb_publishable_5ScjrvvK5vDMduRLP40YJg_QI1KO6Dd";
 const FUNCTION_URL=SUPABASE_URL+"/functions/v1/smart-handler";
-const $=id=>document.getElementById(id);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let token=sessionStorage.getItem("gfs_admin_token")||"",currentPage="overview";
-let state={settings:{},content:[],timeline:[],news:[],alliances:[]};
 
-async function request(action,body={}){
-const r=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY},body:JSON.stringify(body)});
-let j;
-try{j=await r.json()}catch(e){throw Error("Respons server tidak dapat dibaca.")}
-if(!r.ok||j.success===false)throw Error(j.message||"Permintaan gagal.");
-return j;
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem("gfs_admin_token")||"";
+let state={settings:{},content:[],timeline:[],news:[],alliances:[]};
+let currentPage="overview";
+let editorCallback=null;
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-async function api(action,data={}){return request(action,{action,token,data})}
-function notify(msg){
-document.querySelector(".toast")?.remove();
-const n=document.createElement("div");
-n.className="toast";
-n.textContent=msg;
-document.body.append(n);
-setTimeout(()=>n.remove(),3200);
+
+function notify(message){
+const el=document.createElement("div");
+el.className="toast";
+el.textContent=message;
+document.body.appendChild(el);
+setTimeout(()=>el.remove(),3000);
 }
-function showLogin(msg=""){
-$("loginScreen").classList.remove("hidden");
-$("app").classList.add("hidden");
-$("loginStatus").textContent=msg;
+
+async function request(action,payload={}){
+const controller=new AbortController();
+const timeout=setTimeout(()=>controller.abort(),20000);
+try{
+const response=await fetch(FUNCTION_URL,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer "+SUPABASE_KEY
+},
+body:JSON.stringify(payload),
+signal:controller.signal
+});
+const result=await response.json().catch(()=>null);
+if(!response.ok)throw new Error(result?.message||result?.error||"Server error: "+response.status);
+if(!result)throw new Error("Respons server tidak valid.");
+if(result.success===false)throw new Error(result.message||"Permintaan gagal.");
+return result;
+}catch(error){
+if(error.name==="AbortError")throw new Error("Koneksi ke server timeout.");
+throw error;
+}finally{clearTimeout(timeout);}
 }
-async function loadData(){
-const d=await api("get_admin_data");
-state.settings=d.settings||{};
-state.content=d.content||[];
-state.timeline=d.timeline||[];
-state.news=d.news||[];
-const a=await api("get_alliances");
-state.alliances=a.alliances||a.data||[];
+
+async function api(action,data={}){
+return request(action,{action,token,data});
 }
+
+async function login(event){
+event.preventDefault();
+const button=$("loginButton");
+const status=$("loginStatus");
+const password=$("password").value;
+button.disabled=true;
+button.textContent="Memeriksa...";
+status.textContent="Menghubungkan ke server...";
+try{
+const result=await request("login",{action:"login",password});
+if(!result.token)throw new Error("Token login tidak ditemukan.");
+token=result.token;
+sessionStorage.setItem("gfs_admin_token",token);
+await startApp();
+$("password").value="";
+}catch(error){
+status.textContent=error.message;
+token="";
+sessionStorage.removeItem("gfs_admin_token");
+}finally{
+button.disabled=false;
+button.textContent="Masuk ke Portal →";
+}
+}
+
 async function startApp(){
-const v=await api("verify");
-if(!v.valid)throw Error("Sesi tidak valid.");
+const result=await api("verify");
+if(result.valid===false)throw new Error("Sesi admin tidak valid.");
 await loadData();
 $("loginScreen").classList.add("hidden");
 $("app").classList.remove("hidden");
 render();
 }
-async function login(e){
-e.preventDefault();
-$("loginButton").disabled=true;
-$("loginStatus").textContent="Memeriksa akses...";
+
+async function loadData(){
+const result=await api("get_admin_data");
+state.settings=result.settings||{};
+state.content=result.content||[];
+state.timeline=result.timeline||[];
+state.news=result.news||[];
 try{
-const r=await request("login",{action:"login",password:$("password").value});
-if(!r.token)throw Error("Token tidak diterima.");
-token=r.token;
-sessionStorage.setItem("gfs_admin_token",token);
-$("password").value="";
-await startApp();
-}catch(err){
-token="";
-sessionStorage.removeItem("gfs_admin_token");
-showLogin(err.message);
-}finally{$("loginButton").disabled=false}
+const allianceResult=await api("get_alliances");
+state.alliances=allianceResult.alliances||allianceResult.data||[];
+}catch(error){
+console.error("Alliance load:",error);
+state.alliances=[];
 }
-async function logout(){
-try{await api("logout")}catch(e){}
-token="";
-sessionStorage.removeItem("gfs_admin_token");
-showLogin("Anda telah keluar dari portal.");
 }
-function go(p){currentPage=p;$("sidebar").classList.remove("open");render()}
-function head(t,d,b=""){
-return `<div class="page-head"><div><div class="eyebrow">GLOBAL FICTION STATE</div><h1>${t}</h1><p>${d}</p></div>${b}</div>`;
+
+function navigate(page){
+currentPage=page;
+document.querySelectorAll(".nav[data-page]").forEach(button=>{
+button.classList.toggle("active",button.dataset.page===page);
+});
+const titles={overview:"Overview",settings:"Pengaturan Website",identity:"Identitas GFS",content:"Konten Website",timeline:"Timeline Universe",news:"Berita Universe",alliances:"Alliance Groups"};
+$("pageTitle").textContent=titles[page]||"Admin";
+render();
 }
-function badge(v){return `<span style="font-size:9px;color:${v?"#8dd5a9":"#aeb3bd"}">${v?"● PUBLISHED":"○ DRAFT"}</span>`}
+
 function render(){
-const titles={overview:"Overview",settings:"Pengaturan Website",identity:"Logo & Identitas",history:"Sejarah & Founder",timeline:"Timeline",news:"Pengumuman",faq:"FAQ Management",alliances:"Alliance Groups"};
-$("topTitle").textContent=titles[currentPage]||"Overview";
-document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===currentPage));
-const pages={overview:overviewPage,settings:settingsPage,identity:identityPage,history:historyPage,timeline:timelinePage,news:newsPage,faq:faqPage,alliances:alliancesPage};
-$("pageContent").innerHTML=(pages[currentPage]||overviewPage)();
+const root=$("pageContent");
+if(currentPage==="overview")root.innerHTML=overviewPage();
+if(currentPage==="settings")root.innerHTML=settingsPage();
+if(currentPage==="identity")root.innerHTML=identityPage();
+if(currentPage==="content")root.innerHTML=listPage("content");
+if(currentPage==="timeline")root.innerHTML=listPage("timeline");
+if(currentPage==="news")root.innerHTML=listPage("news");
+if(currentPage==="alliances")root.innerHTML=listPage("alliances");
 }
+
 function overviewPage(){
-return head("Dashboard","Ringkasan pengelolaan website Global Fiction State.")+
-`<div class="welcome"><div class="eyebrow">ADMINISTRATION CENTER</div><h2>Welcome to GFS.</h2><p>Kelola identitas, informasi, timeline, pengumuman, FAQ, dan jaringan aliansi dari satu tempat.</p><div class="actions"><button class="btn" onclick="go('alliances')">Kelola Alliance Groups →</button></div></div>
-<div class="cards">
-<div class="stat"><small>Konten Website</small><strong>${state.content.length}</strong></div>
-<div class="stat"><small>Timeline</small><strong>${state.timeline.length}</strong></div>
-<div class="stat"><small>Pengumuman</small><strong>${state.news.length}</strong></div>
-<div class="stat"><small>Alliance Groups</small><strong>${state.alliances.length}</strong></div>
+return `
+<div class="welcome"><small>GLOBAL FICTION STATE</small><h1>Selamat datang kembali.</h1><p class="muted">Kelola dan pantau seluruh informasi website GFS melalui satu portal.</p></div>
+<div class="stats">
+<div class="stat"><span>Total Konten</span><strong>${state.content.length}</strong></div>
+<div class="stat"><span>Timeline</span><strong>${state.timeline.length}</strong></div>
+<div class="stat"><span>Berita</span><strong>${state.news.length}</strong></div>
+<div class="stat"><span>Alliance Groups</span><strong>${state.alliances.length}</strong></div>
 </div>
-<div class="panel"><h3>Quick Actions</h3><div class="actions">
-<button class="btn secondary" onclick="go('settings')">Pengaturan</button>
-<button class="btn secondary" onclick="go('timeline')">Timeline</button>
-<button class="btn secondary" onclick="go('news')">Pengumuman</button>
-<button class="btn secondary" onclick="go('faq')">FAQ</button>
-<button class="btn" onclick="go('alliances')">Alliance Groups</button>
-</div></div>`;
+<div class="section-title"><h3>Akses Cepat</h3></div>
+<div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+${quick("content","▤","Konten Website","Kelola isi halaman")}
+${quick("timeline","◷","Timeline","Atur sejarah universe")}
+${quick("news","▧","Berita","Publikasikan informasi")}
+${quick("alliances","♧","Alliance Groups","Kelola jaringan aliansi")}
+</div>`;
 }
+
+function quick(page,icon,title,description){
+return `<button class="card" data-quick="${page}" style="text-align:left;color:inherit;cursor:pointer"><div style="font-size:22px;color:var(--gold)">${icon}</div><h3>${title}</h3><p class="muted">${description}</p></button>`;
+}
+
 function settingsPage(){
-let s=state.settings;
-return head("Pengaturan Website","Kelola informasi utama website.")+
-`<form class="panel" id="settingsForm"><h3>Informasi Website</h3><div class="form-grid">
-<div class="field"><label>NAMA WEBSITE</label><input name="site_name" value="${esc(s.site_name||"Global Fiction State")}"></div>
-<div class="field"><label>SLOGAN / TAGLINE</label><input name="tagline" value="${esc(s.tagline||"")}"></div>
-<div class="field wide"><label>DESKRIPSI WEBSITE</label><textarea name="description">${esc(s.description||"")}</textarea></div>
-<div class="field"><label>LINK WHATSAPP</label><input name="whatsapp_link" value="${esc(s.whatsapp_link||s.whatsapp_url||"")}"></div>
-<div class="field"><label>EMAIL KONTAK</label><input name="contact_email" value="${esc(s.contact_email||"")}"></div>
-</div><div class="actions"><button class="btn">Simpan Pengaturan</button></div></form>`;
+const s=state.settings;
+return `<div class="card"><h3>Pengaturan Website</h3><p class="muted">Atur nama dan informasi utama website.</p>
+<form id="settingsForm">
+${field("site_name","Nama Website",s.site_name)}
+${field("tagline","Tagline",s.tagline)}
+${field("description","Deskripsi Website",s.description,"textarea")}
+${field("whatsapp_link","Link WhatsApp",s.whatsapp_link)}
+${field("contact_email","Email Kontak",s.contact_email)}
+<button class="btn" type="submit">Simpan Pengaturan</button>
+</form></div>`;
 }
+
 function identityPage(){
-let s=state.settings;
-return head("Logo & Identitas","Atur identitas visual GFS.")+
-`<form class="panel" id="identityForm"><div class="form-grid">
-<div class="field"><label>NAMA BRAND</label><input name="brand_name" value="${esc(s.brand_name||s.site_name||"Global Fiction State")}"></div>
-<div class="field"><label>TEKS LOGO</label><input name="logo_text" value="${esc(s.logo_text||"GFS")}"></div>
-<div class="field wide"><label>URL LOGO</label><input name="logo_url" value="${esc(s.logo_url||"")}"></div>
-<div class="field wide"><label>DESKRIPSI IDENTITAS</label><textarea name="brand_description">${esc(s.brand_description||"")}</textarea></div>
-</div><div class="actions"><button class="btn">Simpan Identitas</button></div></form>`;
+const s=state.settings;
+return `<div class="card"><h3>Identitas GFS</h3><p class="muted">Kelola identitas visual dan nama brand.</p>
+<form id="identityForm">
+${field("brand_name","Nama Brand",s.brand_name)}
+${field("logo_text","Teks Logo",s.logo_text)}
+${field("logo_url","URL Logo",s.logo_url)}
+${field("favicon_url","URL Favicon",s.favicon_url)}
+${field("brand_description","Deskripsi Brand",s.brand_description,"textarea")}
+<button class="btn" type="submit">Simpan Identitas</button>
+</form></div>`;
 }
-function historyPage(){
-let a=state.content.filter(x=>["history","founder","founders","about"].includes(x.section));
-return head("Sejarah & Founder","Kelola sejarah dan daftar pendiri.",`<button class="btn" onclick="contentEditor()">+ Tambah Konten</button>`)+listContent(a,"content");
+
+function field(name,label,value="",type="text"){
+return `<div class="field"><label>${label}</label>${type==="textarea"?`<textarea name="${name}">${escapeHTML(value)}</textarea>`:`<input name="${name}" type="${type}" value="${escapeHTML(value)}">`}</div>`;
 }
-function timelinePage(){return head("Timeline","Kelola perjalanan GFS.",`<button class="btn" onclick="timelineEditor()">+ Tambah Timeline</button>`)+listContent(state.timeline,"timeline")}
-function newsPage(){return head("Pengumuman","Kelola informasi terbaru.",`<button class="btn" onclick="newsEditor()">+ Buat Pengumuman</button>`)+listContent(state.news,"news")}
-function faqPage(){return head("FAQ Management","Kelola pertanyaan pengunjung.",`<button class="btn" onclick="faqEditor()">+ Tambah FAQ</button>`)+listContent(state.content.filter(x=>x.section==="faq"),"faq")}
-function alliancesPage(){
-return head("Alliance Groups","Kelola grup aliansi yang ditampilkan pada halaman publik GFS.",`<button class="btn" onclick="allianceEditor()">+ Tambah Alliance</button>`)+
-`<div class="notice">Alliance yang berstatus Published akan muncul di bagian Alliance Network pada website publik. Draft hanya terlihat di portal admin.</div>`+
-listContent(state.alliances,"alliances");
+
+function listPage(type){
+const config={
+content:{title:"Konten Website",button:"Tambah Konten",items:state.content},
+timeline:{title:"Timeline Universe",button:"Tambah Timeline",items:state.timeline},
+news:{title:"Berita Universe",button:"Tambah Berita",items:state.news},
+alliances:{title:"Alliance Groups",button:"Tambah Aliansi",items:state.alliances}
+}[type];
+return `<div class="section-title"><h3>${config.title}</h3><button class="btn" data-add="${type}">+ ${config.button}</button></div><div class="list">${config.items.length?config.items.map(item=>itemCard(type,item)).join(""):'<div class="empty">Belum ada data.</div>'}</div>`;
 }
-function listContent(items,type){
-if(!items.length)return `<div class="panel empty">Belum ada data. Gunakan tombol tambah untuk membuat data baru.</div>`;
-return `<div class="list">${items.map(x=>`<div class="item"><div class="item-main"><strong>${esc(x.name||x.title||"Tanpa judul")}</strong><small>${esc(x.year||x.section||x.link||"")} · ${badge(x.is_published)}</small><small>${esc(x.description||x.content||"")}</small></div><div class="item-actions"><button class="btn secondary" onclick="editItem('${type}','${esc(x.id)}')">Edit</button><button class="btn danger" onclick="deleteItem('${type}','${esc(x.id)}')">Hapus</button></div></div>`).join("")}</div>`;
+
+function itemCard(type,item){
+const title=item.name||item.title||item.year||"Tanpa judul";
+const description=item.description||item.content||item.link||"";
+return `<article class="item"><div style="min-width:0"><h4>${escapeHTML(title)}</h4><p>${escapeHTML(description)}</p>${type==="alliances"?`<span class="pill ${item.is_published?"live":""}">${item.is_published?"Published":"Draft"}</span>`:""}</div><div class="item-actions"><button class="btn secondary small" data-edit="${type}" data-id="${item.id}">Edit</button><button class="btn danger small" data-delete="${type}" data-id="${item.id}">Hapus</button></div></article>`;
 }
-function modal(title,fields,initial,save){
-document.getElementById("editorModal")?.remove();
-let m=document.createElement("div");
-m.className="modal";m.id="editorModal";
-let html=fields.map(f=>{
-let v=initial[f.name]??f.value??"";
-if(f.type==="checkbox")return `<div class="field wide check"><input type="checkbox" name="${f.name}" ${v?"checked":""}><label>${f.label}</label></div>`;
-if(f.type==="textarea")return `<div class="field ${f.wide?"wide":""}"><label>${f.label}</label><textarea name="${f.name}" ${f.required?"required":""}>${esc(v)}</textarea></div>`;
-return `<div class="field ${f.wide?"wide":""}"><label>${f.label}</label><input name="${f.name}" type="${f.type||"text"}" value="${esc(v)}" ${f.required?"required":""} placeholder="${esc(f.placeholder||"")}"></div>`;
+
+function openEditor(title,fields,initial,callback){
+$("modalTitle").textContent=title;
+$("modalFields").innerHTML=fields.map(f=>{
+const value=initial[f.name]??f.value??"";
+if(f.type==="checkbox")return `<label class="check-row"><input type="checkbox" name="${f.name}" ${value?"checked":""}> ${f.label}</label>`;
+if(f.type==="select")return `<div class="field"><label>${f.label}</label><select name="${f.name}">${f.options.map(o=>`<option value="${o.value}" ${value===o.value?"selected":""}>${o.label}</option>`).join("")}</select></div>`;
+return `<div class="field"><label>${f.label}</label>${f.type==="textarea"?`<textarea name="${f.name}" ${f.required?"required":""}>${escapeHTML(value)}</textarea>`:`<input name="${f.name}" type="${f.type||"text"}" value="${escapeHTML(value)}" ${f.required?"required":""}>`}</div>`;
 }).join("");
-m.innerHTML=`<div class="modal-box"><div class="modal-head"><h2>${title}</h2><button class="btn ghost" type="button" onclick="this.closest('.modal').remove()">Tutup</button></div><form id="modalForm"><div class="form-grid">${html}</div><div class="actions"><button class="btn" id="modalSave">Simpan</button><button class="btn ghost" type="button" onclick="this.closest('.modal').remove()">Batal</button></div><div class="status" id="modalStatus"></div></form></div>`;
-document.body.append(m);
-$("modalForm").onsubmit=async e=>{
-e.preventDefault();
-let d=Object.fromEntries(new FormData(e.currentTarget).entries());
-fields.filter(f=>f.type==="checkbox").forEach(f=>d[f.name]=e.currentTarget.elements[f.name].checked);
-$("modalSave").disabled=true;
-$("modalStatus").textContent="Menyimpan...";
-try{await save(d);m.remove();await refresh();notify("Data berhasil disimpan.")}
-catch(err){$("modalStatus").textContent="Gagal: "+err.message;$("modalSave").disabled=false}
-};
+editorCallback=callback;
+$("modalWrap").classList.remove("hidden");
 }
-function allianceEditor(item={}){
-modal(item.id?"Edit Alliance":"Tambah Alliance",[
-{name:"name",label:"NAMA GRUP / ALIANSI",required:true,wide:true},
-{name:"description",label:"DESKRIPSI",type:"textarea",wide:true},
-{name:"link",label:"LINK GRUP / WEBSITE",required:true,wide:true,placeholder:"https://..."},
-{name:"logo_url",label:"URL LOGO (OPSIONAL)",wide:true},
-{name:"is_published",label:"Publikasikan alliance",type:"checkbox",value:item.is_published!==false}
-],item,async d=>api("save_alliance",{...d,id:item.id||undefined}));
+
+function closeModal(){
+$("modalWrap").classList.add("hidden");
+editorCallback=null;
 }
+
 function contentEditor(item={}){
-modal("Konten Website",[
-{name:"title",label:"Judul Konten",value:item.title||"",required:true},
-{name:"section",label:"Bagian",type:"select",value:item.section||"about",options:[
+openEditor("Konten Website",[
+{name:"title",label:"Judul Konten",required:true},
+{name:"section",label:"Bagian",type:"select",options:[
 {value:"about",label:"Tentang"},
 {value:"history",label:"Sejarah"},
 {value:"founder",label:"Founder"},
 {value:"founders",label:"Daftar Founder"},
 {value:"faq",label:"FAQ"}
 ]},
-{name:"content",label:"Isi Konten",type:"textarea",value:item.content||"",required:true},
-{name:"sort_order",label:"Urutan Tampilan",type:"number",value:item.sort_order??0}
-],async data=>{
+{name:"content",label:"Isi Konten",type:"textarea",required:true},
+{name:"sort_order",label:"Urutan",type:"number"}
+],item,async data=>{
 await api("save_content",{...data,id:item.id||undefined});
-await loadData();
-render();
-});
-}
-
-function deleteContent(id){
-if(!confirm("Hapus konten ini?"))return;
-api("delete_content",{id}).then(async()=>{
-await loadData();
-render();
 });
 }
 
 function timelineEditor(item={}){
-modal("Kelola Timeline",[
-{name:"year",label:"Tahun",type:"number",value:item.year||"",required:true},
-{name:"title",label:"Judul Peristiwa",value:item.title||"",required:true},
-{name:"description",label:"Deskripsi",type:"textarea",value:item.description||""}
-],async data=>{
+openEditor("Timeline Universe",[
+{name:"year",label:"Tahun",type:"number",required:true},
+{name:"title",label:"Judul Peristiwa",required:true},
+{name:"description",label:"Deskripsi",type:"textarea"}
+],item,async data=>{
 await api("save_timeline",{...data,id:item.id||undefined});
-await loadData();
-render();
 });
 }
 
 function newsEditor(item={}){
-modal("Kelola Berita",[
-{name:"title",label:"Judul Berita",value:item.title||"",required:true},
-{name:"content",label:"Isi Berita",type:"textarea",value:item.content||"",required:true},
-{name:"image_url",label:"URL Gambar",value:item.image_url||""}
-],async data=>{
+openEditor("Berita Universe",[
+{name:"title",label:"Judul Berita",required:true},
+{name:"content",label:"Isi Berita",type:"textarea",required:true},
+{name:"image_url",label:"URL Gambar"}
+],item,async data=>{
 await api("save_news",{...data,id:item.id||undefined});
-await loadData();
-render();
 });
 }
 
 function allianceEditor(item={}){
-modal("Alliance Groups",[
-{name:"name",label:"Nama Aliansi",value:item.name||"",required:true},
-{name:"description",label:"Deskripsi",type:"textarea",value:item.description||""},
-{name:"logo_url",label:"URL Logo",value:item.logo_url||""},
-{name:"link",label:"Link Grup",value:item.link||"",required:true},
-{name:"is_published",label:"Publikasikan",type:"checkbox",value:item.is_published??true}
-],async data=>{
+openEditor("Alliance Groups",[
+{name:"name",label:"Nama Aliansi",required:true},
+{name:"description",label:"Deskripsi",type:"textarea"},
+{name:"logo_url",label:"URL Logo"},
+{name:"link",label:"Link Aliansi",required:true},
+{name:"is_published",label:"Publikasikan",type:"checkbox",value:true}
+],item,async data=>{
 await api("save_alliance",{...data,id:item.id||undefined});
-await loadData();
-render();
 });
 }
 
-function deleteAlliance(id){
-if(!confirm("Hapus aliansi ini?"))return;
-api("delete_alliance",{id}).then(async()=>{
+async function refreshPage(message){
 await loadData();
 render();
+notify(message);
+}
+
+async function deleteItem(type,id){
+if(!confirm("Yakin ingin menghapus data ini?"))return;
+const actions={content:"delete_content",timeline:"delete_timeline",news:"delete_news",alliances:"delete_alliance"};
+try{
+await api(actions[type],{id});
+await refreshPage("Data berhasil dihapus.");
+}catch(error){notify(error.message);}
+}
+
+async function saveSettings(event,identity=false){
+event.preventDefault();
+const data=Object.fromEntries(new FormData(event.target).entries());
+try{
+await api("save_settings",data);
+await refreshPage("Pengaturan berhasil disimpan.");
+}catch(error){notify(error.message);}
+}
+
+$("loginForm").addEventListener("submit",login);
+$("modalClose").addEventListener("click",closeModal);
+$("modalCancel").addEventListener("click",closeModal);
+$("modalWrap").addEventListener("click",e=>{if(e.target===$("modalWrap"))closeModal();});
+
+$("editorForm").addEventListener("submit",async event=>{
+event.preventDefault();
+if(!editorCallback)return;
+const form=event.target;
+const data=Object.fromEntries(new FormData(form).entries());
+form.querySelectorAll('input[type="checkbox"]').forEach(input=>{
+data[input.name]=input.checked;
 });
+const button=$("modalSave");
+button.disabled=true;
+button.textContent="Menyimpan...";
+try{
+await editorCallback(data);
+closeModal();
+await refreshPage("Data berhasil disimpan.");
+}catch(error){
+notify(error.message);
+}finally{
+button.disabled=false;
+button.textContent="Simpan Perubahan";
 }
+});
 
-async function logout(){
-try{await api("logout",{});}catch(e){}
-sessionStorage.removeItem("gfs_admin_token");
-location.reload();
-}
+document.querySelectorAll(".nav[data-page]").forEach(button=>{
+button.addEventListener("click",()=>navigate(button.dataset.page));
+});
 
-async function initialize(){
-const token=sessionStorage.getItem("gfs_admin_token");
-if(!token){
-showLogin();
+$("pageContent").addEventListener("click",event=>{
+const button=event.target.closest("button");
+if(!button)return;
+
+if(button.dataset.quick){
+navigate(button.dataset.quick);
 return;
 }
-try{
-await api("verify",{});
-await loadData();
-render();
-}catch(error){
-sessionStorage.removeItem("gfs_admin_token");
-showLogin();
-}
+
+if(button.dataset.add){
+const type=button.dataset.add;
+if(type==="content")contentEditor();
+if(type==="timeline")timelineEditor();
+if(type==="news")newsEditor();
+if(type==="alliances")allianceEditor();
+return;
 }
 
-initialize();
+if(button.dataset.edit){
+const type=button.dataset.edit;
+const collection={
+content:state.content,
+timeline:state.timeline,
+news:state.news,
+alliances:state.alliances
+}[type];
+
+const item=collection.find(x=>x.id===button.dataset.id);
+if(!item)return;
+
+if(type==="content")contentEditor(item);
+if(type==="timeline")timelineEditor(item);
+if(type==="news")newsEditor(item);
+if(type==="alliances")allianceEditor(item);
+return;
+}
+
+if(button.dataset.delete){
+deleteItem(button.dataset.delete,button.dataset.id);
+}
+});
+
+$("pageContent").addEventListener("submit",event=>{
+if(event.target.id==="settingsForm")saveSettings(event,false);
+if(event.target.id==="identityForm")saveSettings(event,true);
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+try{
+await api("logout",{});
+}catch(error){}
+sessionStorage.removeItem("gfs_admin_token");
+token="";
+location.reload();
+});
+
+(async()=>{
+if(!token)return;
+
+try{
+await startApp();
+}catch(error){
+console.error(error);
+sessionStorage.removeItem("gfs_admin_token");
+token="";
+$("loginStatus").textContent="Sesi berakhir. Silakan login kembali.";
+}
+})();
 </script>
 </body>
 </html>
