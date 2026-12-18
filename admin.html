@@ -33,12 +33,14 @@ button{cursor:pointer}
 .btn.small{font-size:11px;padding:8px 11px}
 .status{font-size:12px;color:var(--red);min-height:20px;margin-top:12px}
 .app{min-height:100vh}
-.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#0e141e;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;z-index:5}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#0e141e;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;z-index:5;overflow-y:auto}
 .side-brand{font-family:'Playfair Display',serif;color:var(--gold);font-size:24px;letter-spacing:2px;padding:0 12px 30px}
 .side-label{font-size:10px;color:#657184;letter-spacing:2px;padding:12px}
 .nav{display:flex;align-items:center;gap:12px;padding:12px;border-radius:5px;color:#aeb8c7;font-size:13px;border:0;background:none;text-align:left;width:100%;margin:2px 0}
 .nav:hover,.nav.active{background:#202b3b;color:var(--gold)}
-.side-bottom{margin-top:auto}
+.nav-icon{min-width:18px;text-align:center}
+.nav.public-link{color:var(--gold);border:1px solid #55482f;margin-top:12px}
+.side-bottom{margin-top:auto;padding-top:20px}
 .main{margin-left:245px;min-height:100vh}
 .topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 35px;background:#0b0e14e8;position:sticky;top:0;z-index:4;backdrop-filter:blur(15px)}
 .topbar h2{font-family:'Playfair Display',serif;font-size:22px;margin:0}
@@ -56,7 +58,7 @@ button{cursor:pointer}
 .list{display:grid;gap:12px}
 .item{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:17px;display:flex;align-items:center;justify-content:space-between;gap:15px}
 .item h4{margin:0 0 6px;font-size:14px}
-.item p{margin:0;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.item p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 .item-actions{display:flex;gap:7px;flex-wrap:wrap}
 .pill{font-size:10px;padding:5px 8px;border-radius:20px;background:#263346;color:#aebbd0}
 .pill.live{background:#1b3b31;color:#9de0bd}
@@ -70,14 +72,12 @@ button{cursor:pointer}
 .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
 .check-row{display:flex;align-items:center;gap:10px;margin:16px 0;color:#c6cfda;font-size:13px}
 .toast{position:fixed;bottom:24px;right:24px;background:#202b3b;border:1px solid var(--line);padding:14px 18px;border-radius:6px;z-index:40;font-size:13px;box-shadow:0 10px 35px #0008;max-width:calc(100vw - 35px)}
-.mobile-menu{display:none}
 @media(max-width:850px){
 .sidebar{width:70px;padding:20px 8px}
 .side-brand{font-size:16px;padding:5px 4px 28px}
 .side-label{display:none}
 .nav{justify-content:center;font-size:0;padding:14px 5px}
 .nav .nav-icon{font-size:17px}
-.side-bottom .nav{font-size:0}
 .main{margin-left:70px}
 .stats{grid-template-columns:repeat(2,1fr)}
 .content{padding:22px 16px}
@@ -91,6 +91,7 @@ button{cursor:pointer}
 .item-actions{width:100%}
 .form-grid{grid-template-columns:1fr}
 .modal{padding:19px}
+.top-actions .pill{display:none}
 }
 </style>
 </head>
@@ -121,14 +122,22 @@ button{cursor:pointer}
 <button class="nav" data-page="timeline"><span class="nav-icon">◷</span> Timeline</button>
 <button class="nav" data-page="news"><span class="nav-icon">▧</span> Berita</button>
 <button class="nav" data-page="alliances"><span class="nav-icon">♧</span> Alliance Groups</button>
+
 <div class="side-bottom">
+<a class="nav public-link" href="./index.html" target="_blank" rel="noopener">
+<span class="nav-icon">◉</span> Tampilan Umum
+</a>
 <button class="nav" id="logoutButton"><span class="nav-icon">↪</span> Keluar</button>
 </div>
 </aside>
+
 <main class="main">
 <header class="topbar">
 <h2 id="pageTitle">Overview</h2>
-<div class="top-actions"><span class="pill live">● Admin Session</span></div>
+<div class="top-actions">
+<a href="./index.html" target="_blank" rel="noopener" class="btn secondary small">Lihat Website ↗</a>
+<span class="pill live">● Admin Session</span>
+</div>
 </header>
 <div class="content" id="pageContent">
 <div class="empty">Memuat dashboard...</div>
@@ -249,14 +258,10 @@ state.settings=result.settings||{};
 state.content=Array.isArray(result.content)?result.content:[];
 state.timeline=Array.isArray(result.timeline)?result.timeline:[];
 state.news=Array.isArray(result.news)?result.news:[];
-try{
+
 const allianceResult=await api("get_alliances");
 state.alliances=allianceResult.alliances||allianceResult.data||[];
 if(!Array.isArray(state.alliances))state.alliances=[];
-}catch(error){
-console.error("Alliance load:",error);
-state.alliances=[];
-}
 }
 
 function navigate(page){
@@ -290,7 +295,11 @@ if(currentPage==="alliances")root.innerHTML=listPage("alliances");
 
 function overviewPage(){
 return `
-<div class="welcome"><small>GLOBAL FICTION STATE</small><h1>Selamat datang kembali.</h1><p class="muted">Kelola dan pantau seluruh informasi website GFS melalui satu portal.</p></div>
+<div class="welcome">
+<small>GLOBAL FICTION STATE</small>
+<h1>Selamat datang kembali.</h1>
+<p class="muted">Kelola dan pantau seluruh informasi website GFS melalui satu portal.</p>
+</div>
 <div class="stats">
 <div class="stat"><span>Total Konten</span><strong>${state.content.length}</strong></div>
 <div class="stat"><span>Timeline</span><strong>${state.timeline.length}</strong></div>
@@ -307,12 +316,17 @@ ${quick("alliances","♧","Alliance Groups","Kelola jaringan aliansi")}
 }
 
 function quick(page,icon,title,description){
-return `<button class="card" data-quick="${page}" style="text-align:left;color:inherit;cursor:pointer"><div style="font-size:22px;color:var(--gold)">${icon}</div><h3>${title}</h3><p class="muted">${description}</p></button>`;
+return `<button class="card" data-quick="${page}" style="text-align:left;color:inherit;cursor:pointer">
+<div style="font-size:22px;color:var(--gold)">${icon}</div>
+<h3>${title}</h3><p class="muted">${description}</p>
+</button>`;
 }
 
 function settingsPage(){
 const s=state.settings;
-return `<div class="card"><h3>Pengaturan Website</h3><p class="muted">Atur nama dan informasi utama website.</p>
+return `<div class="card">
+<h3>Pengaturan Website</h3>
+<p class="muted">Atur nama dan informasi utama website.</p>
 <form id="settingsForm">
 ${field("site_name","Nama Website",s.site_name)}
 ${field("tagline","Tagline",s.tagline)}
@@ -320,12 +334,15 @@ ${field("description","Deskripsi Website",s.description,"textarea")}
 ${field("whatsapp_link","Link WhatsApp",s.whatsapp_link)}
 ${field("contact_email","Email Kontak",s.contact_email)}
 <button class="btn" type="submit">Simpan Pengaturan</button>
-</form></div>`;
+</form>
+</div>`;
 }
 
 function identityPage(){
 const s=state.settings;
-return `<div class="card"><h3>Identitas GFS</h3><p class="muted">Kelola identitas visual dan nama brand.</p>
+return `<div class="card">
+<h3>Identitas GFS</h3>
+<p class="muted">Kelola identitas visual dan nama brand.</p>
 <form id="identityForm">
 ${field("brand_name","Nama Brand",s.brand_name)}
 ${field("logo_text","Teks Logo",s.logo_text)}
@@ -333,11 +350,17 @@ ${field("logo_url","URL Logo",s.logo_url)}
 ${field("favicon_url","URL Favicon",s.favicon_url)}
 ${field("brand_description","Deskripsi Brand",s.brand_description,"textarea")}
 <button class="btn" type="submit">Simpan Identitas</button>
-</form></div>`;
+</form>
+</div>`;
 }
 
 function field(name,label,value="",type="text"){
-return `<div class="field"><label>${label}</label>${type==="textarea"?`<textarea name="${name}">${escapeHTML(value)}</textarea>`:`<input name="${name}" type="${type}" value="${escapeHTML(value)}">`}</div>`;
+return `<div class="field">
+<label>${label}</label>
+${type==="textarea"
+?`<textarea name="${name}">${escapeHTML(value)}</textarea>`
+:`<input name="${name}" type="${type}" value="${escapeHTML(value)}">`}
+</div>`;
 }
 
 function listPage(type){
@@ -347,22 +370,56 @@ timeline:{title:"Timeline Universe",button:"Tambah Timeline",items:state.timelin
 news:{title:"Berita Universe",button:"Tambah Berita",items:state.news},
 alliances:{title:"Alliance Groups",button:"Tambah Aliansi",items:state.alliances}
 }[type];
-return `<div class="section-title"><h3>${config.title}</h3><button class="btn" data-add="${type}">+ ${config.button}</button></div><div class="list">${config.items.length?config.items.map(item=>itemCard(type,item)).join(""):'<div class="empty">Belum ada data.</div>'}</div>`;
+
+return `<div class="section-title">
+<h3>${config.title}</h3>
+<button class="btn" data-add="${type}">+ ${config.button}</button>
+</div>
+<div class="list">
+${config.items.length
+?config.items.map(item=>itemCard(type,item)).join("")
+:'<div class="empty">Belum ada data.</div>'}
+</div>`;
 }
 
 function itemCard(type,item){
 const title=item.name||item.title||item.year||"Tanpa judul";
 const description=item.description||item.content||item.link||"";
-return `<article class="item"><div style="min-width:0"><h4>${escapeHTML(title)}</h4><p>${escapeHTML(description)}</p>${type==="alliances"?`<span class="pill ${item.is_published?"live":""}">${item.is_published?"Published":"Draft"}</span>`:""}</div><div class="item-actions"><button class="btn secondary small" data-edit="${type}" data-id="${escapeHTML(item.id)}">Edit</button><button class="btn danger small" data-delete="${type}" data-id="${escapeHTML(item.id)}">Hapus</button></div></article>`;
+return `<article class="item">
+<div style="min-width:0">
+<h4>${escapeHTML(title)}</h4>
+<p>${escapeHTML(description)}</p>
+${type==="alliances"
+?`<span class="pill ${item.is_published?"live":""}">${item.is_published?"Published":"Draft"}</span>`
+:""}
+</div>
+<div class="item-actions">
+<button class="btn secondary small" data-edit="${type}" data-id="${escapeHTML(item.id)}">Edit</button>
+<button class="btn danger small" data-delete="${type}" data-id="${escapeHTML(item.id)}">Hapus</button>
+</div>
+</article>`;
 }
 
 function openEditor(title,fields,initial,callback){
 $("modalTitle").textContent=title;
 $("modalFields").innerHTML=fields.map(f=>{
 const value=initial[f.name]??f.value??"";
-if(f.type==="checkbox")return `<label class="check-row"><input type="checkbox" name="${f.name}" ${value?"checked":""}> ${f.label}</label>`;
-if(f.type==="select")return `<div class="field"><label>${f.label}</label><select name="${f.name}">${f.options.map(o=>`<option value="${o.value}" ${value===o.value?"selected":""}>${o.label}</option>`).join("")}</select></div>`;
-return `<div class="field"><label>${f.label}</label>${f.type==="textarea"?`<textarea name="${f.name}" ${f.required?"required":""}>${escapeHTML(value)}</textarea>`:`<input name="${f.name}" type="${f.type||"text"}" value="${escapeHTML(value)}" ${f.required?"required":""}>`}</div>`;
+if(f.type==="checkbox"){
+return `<label class="check-row">
+<input type="checkbox" name="${f.name}" ${value?"checked":""}> ${f.label}
+</label>`;
+}
+if(f.type==="select"){
+return `<div class="field"><label>${f.label}</label>
+<select name="${f.name}">
+${f.options.map(o=>`<option value="${o.value}" ${String(value)===String(o.value)?"selected":""}>${o.label}</option>`).join("")}
+</select></div>`;
+}
+return `<div class="field"><label>${f.label}</label>
+${f.type==="textarea"
+?`<textarea name="${f.name}" ${f.required?"required":""}>${escapeHTML(value)}</textarea>`
+:`<input name="${f.name}" type="${f.type||"text"}" value="${escapeHTML(value)}" ${f.required?"required":""}>`}
+</div>`;
 }).join("");
 editorCallback=callback;
 $("modalWrap").classList.remove("hidden");
@@ -444,140 +501,71 @@ notify(error.message);
 }
 }
 
-async function saveSettings(event){
+async function saveForm(event){
 event.preventDefault();
-const button=event.target.querySelector('button[type="submit"]');
+const form=event.target;
+const button=form.querySelector('button[type="submit"]');
 const original=button.textContent;
 button.disabled=true;
-button.textContent="Menyimpan...";
-const data=Object.fromEntries(new FormData(event.target).entries());
-try{
-await api("save_settings",data);
-await refreshPage("Pengaturan berhasil disimpan.");
-}catch(error){
-notify(error.message);
-}finally{
-button.disabled=false;
-button.textContent=original;
+button.textContent = "Menyimpan...";
+
+try {
+  let result;
+
+  if (form.id === "settingsForm" || form.id === "identityForm") {
+    const data = Object.fromEntries(new FormData(form).entries());
+    result = await api("save_settings", data);
+  } else {
+    return;
+  }
+
+  if (!result || result.error) {
+    throw new Error(result?.error || "Gagal menyimpan data.");
+  }
+
+  notify("Pengaturan berhasil disimpan.", "success");
+  await loadData();
+
+} catch (error) {
+  console.error(error);
+  notify(error.message || "Terjadi kesalahan saat menyimpan.", "error");
+} finally {
+  button.textContent = original;
+  button.disabled = false;
 }
 }
 
-$("loginForm").addEventListener("submit",login);
-$("modalClose").addEventListener("click",closeModal);
-$("modalCancel").addEventListener("click",closeModal);
-$("modalWrap").addEventListener("click",e=>{
-if(e.target===$("modalWrap"))closeModal();
+$("pageContent").addEventListener("submit", saveForm);
+
+$("modalClose").addEventListener("click", closeModal);
+
+$("modalCancel").addEventListener("click", closeModal);
+
+$("modal").addEventListener("click", event => {
+  if (event.target === $("modal")) closeModal();
 });
 
-$("editorForm").addEventListener("submit",async event=>{
-event.preventDefault();
-if(!editorCallback)return;
+$("logoutBtn").addEventListener("click", logout);
 
-const form=event.target;
-const data=Object.fromEntries(new FormData(form).entries());
+async function initialize() {
+  const token = sessionStorage.getItem("gfs_admin_token");
 
-form.querySelectorAll('input[type="checkbox"]').forEach(input=>{
-data[input.name]=input.checked;
-});
+  if (!token) {
+    showLogin();
+    return;
+  }
 
-const button=$("modalSave");
-button.disabled=true;
-button.textContent="Menyimpan...";
-
-try{
-const callback=editorCallback;
-await callback(data);
-closeModal();
-await refreshPage("Data berhasil disimpan.");
-}catch(error){
-notify(error.message);
-}finally{
-button.disabled=false;
-button.textContent="Simpan Perubahan";
-}
-});
-
-$("pageContent").addEventListener("click",async event=>{
-const quickButton=event.target.closest("[data-quick]");
-if(quickButton){
-navigate(quickButton.dataset.quick);
-return;
+  try {
+    await api("verify");
+    showDashboard();
+    await loadData();
+  } catch (error) {
+    sessionStorage.removeItem("gfs_admin_token");
+    showLogin();
+  }
 }
 
-const addButton=event.target.closest("[data-add]");
-if(addButton){
-const type=addButton.dataset.add;
-if(type==="content")contentEditor();
-if(type==="timeline")timelineEditor();
-if(type==="news")newsEditor();
-if(type==="alliances")allianceEditor();
-return;
-}
-
-const editButton=event.target.closest("[data-edit]");
-if(editButton){
-const type=editButton.dataset.edit;
-const id=editButton.dataset.id;
-const item=(state[type]||[]).find(x=>String(x.id)===String(id));
-if(!item)return notify("Data tidak ditemukan.");
-
-if(type==="content")contentEditor(item);
-if(type==="timeline")timelineEditor(item);
-if(type==="news")newsEditor(item);
-if(type==="alliances")allianceEditor(item);
-return;
-}
-
-const deleteButton=event.target.closest("[data-delete]");
-if(deleteButton){
-deleteItem(deleteButton.dataset.delete,deleteButton.dataset.id);
-return;
-}
-});
-
-document.querySelectorAll(".nav[data-page]").forEach(button=>{
-button.addEventListener("click",()=>{
-navigate(button.dataset.page);
-});
-});
-
-$("pageContent").addEventListener("submit",event=>{
-if(event.target.id==="settingsForm"||event.target.id==="identityForm"){
-saveSettings(event);
-}
-});
-
-$("logoutButton").addEventListener("click",async()=>{
-try{
-await api("logout");
-}catch(error){
-console.warn("Logout server:",error);
-}
-token="";
-sessionStorage.removeItem("gfs_admin_token");
-$("app").classList.add("hidden");
-$("loginScreen").classList.remove("hidden");
-$("loginStatus").textContent="";
-$("password").value="";
-navigate("overview");
-notify("Kamu telah keluar dari Admin Portal.");
-});
-
-async function restoreSession(){
-if(!token)return;
-try{
-await startApp();
-}catch(error){
-console.warn("Session restore:",error);
-token="";
-sessionStorage.removeItem("gfs_admin_token");
-$("app").classList.add("hidden");
-$("loginScreen").classList.remove("hidden");
-$("loginStatus").textContent="Sesi berakhir. Silakan login kembali.";
-}
-}
-
-restoreSession();
+initialize();
 </script>
 </body>
 </html>
