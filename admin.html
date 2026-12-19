@@ -166,19 +166,19 @@ button{cursor:pointer}
 <script>
 "use strict";
 
-const SUPABASE_URL = "https://atqnjybtwsyrchxscofv.supabase.co";
-const SUPABASE_KEY = "sb_publishable_5ScjrvvK5vLMduRLP40YJg_QI1KO6Dd";
-const FUNCTION_URL = SUPABASE_URL + "/functions/v1/smart-handler";
+const SUPABASE_URL="https://atqnjybtwsyrchxscofv.supabase.co";
+const SUPABASE_KEY="sb_publishable_5ScjrvvK5vLMduRLP40YJg_QI1KO6Dd";
+const FUNCTION_URL=SUPABASE_URL+"/functions/v1/smart-handler";
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-let token = sessionStorage.getItem("gfs_admin_token") || "";
-let busy = false;
-let currentPage = "overview";
-let editorType = "";
-let editorItem = null;
+let token=sessionStorage.getItem("gfs_admin_token")||"";
+let busy=false;
+let currentPage="overview";
+let editorType="";
+let editorItem=null;
 
-const state = {
+const state={
 settings:{},
 content:[],
 timeline:[],
@@ -186,7 +186,7 @@ news:[],
 alliances:[]
 };
 
-const configs = {
+const configs={
 content:{
 title:"Konten Website",
 button:"Tambah Konten",
@@ -236,7 +236,7 @@ remove:"delete_alliance"
 };
 
 function escapeHTML(value){
-return String(value ?? "").replace(/[&<>"']/g,char=>({
+return String(value??"").replace(/[&<>"']/g,char=>({
 "&":"&amp;",
 "<":"&lt;",
 ">":"&gt;",
@@ -264,7 +264,7 @@ const headers={
 "apikey":SUPABASE_KEY
 };
 
-if(payload.action!=="login" && token){
+if(payload.action!=="login"&&token){
 headers.Authorization="Bearer "+token;
 }
 
@@ -287,8 +287,8 @@ throw new Error("Respons Supabase bukan JSON yang valid: "+raw.slice(0,180));
 
 if(!response.ok){
 const error=new Error(
-result?.message ||
-result?.error ||
+result?.message||
+result?.error||
 "Server memberikan HTTP "+response.status
 );
 error.status=response.status;
@@ -297,11 +297,11 @@ throw error;
 
 if(!result)throw new Error("Server tidak memberikan respons.");
 
-if(result.success===false || result.error){
+if(result.success===false||result.error){
 throw new Error(
 typeof result.error==="string"
 ?result.error
-:result.message || "Permintaan gagal."
+:result.message||"Permintaan gagal."
 );
 }
 
@@ -370,22 +370,32 @@ throw new Error("Token login tidak ditemukan dalam respons server.");
 token=String(result.token);
 sessionStorage.setItem("gfs_admin_token",token);
 
-await startApp();
+const verification=await api("verify");
 
+if(verification.success!==true){
+throw new Error(verification.message||"Verifikasi sesi gagal.");
+}
+
+showDashboard();
+navigate("overview");
 $("password").value="";
 status.textContent="";
-notify("Login berhasil.");
+
+try{
+await loadData();
+render();
+notify("Login berhasil. Data dashboard dimuat.");
+}catch(dataError){
+console.error("GFS DATA LOAD ERROR:",dataError);
+notify("Login berhasil, tetapi data gagal dimuat: "+dataError.message);
+}
 
 }catch(error){
 console.error("GFS LOGIN ERROR:",error);
 token="";
 sessionStorage.removeItem("gfs_admin_token");
 showLogin();
-
-status.textContent=error.status===401
-?"Kata sandi salah. Silakan coba kembali."
-:"Login gagal: "+error.message;
-
+status.textContent="Login gagal: "+error.message;
 }finally{
 busy=false;
 button.disabled=false;
@@ -396,25 +406,32 @@ button.textContent="Masuk ke Portal →";
 async function startApp(){
 if(!token)throw new Error("Token admin tidak ditemukan.");
 
-const result=await api("verify");
+const verification=await api("verify");
 
-if(result.success!==true){
-throw new Error(result.message || "Sesi admin tidak valid.");
+if(verification.success!==true){
+throw new Error(verification.message||"Sesi admin tidak valid.");
 }
 
-await loadData();
 showDashboard();
 navigate("overview");
+
+try{
+await loadData();
+render();
+}catch(error){
+console.error("GFS DATA LOAD ERROR:",error);
+notify("Sesi valid, tetapi data gagal dimuat: "+error.message);
+}
 }
 
 async function loadData(){
 const result=await api("get_admin_data");
 
 if(result.success!==true){
-throw new Error(result.message || "Gagal mengambil data dashboard.");
+throw new Error(result.message||"Gagal mengambil data dashboard.");
 }
 
-state.settings=result.settings || {};
+state.settings=result.settings||{};
 state.content=Array.isArray(result.content)?result.content:[];
 state.timeline=Array.isArray(result.timeline)?result.timeline:[];
 state.news=Array.isArray(result.news)?result.news:[];
@@ -562,7 +579,7 @@ ${field("favicon_url","URL Favicon",s.favicon_url,"url")}
 
 function listPage(type){
 const config=configs[type];
-const items=state[type] || [];
+const items=state[type]||[];
 
 return `
 <div class="section-title">
@@ -580,8 +597,8 @@ ${items.length
 }
 
 function itemCard(type,item){
-const title=item.title || item.name || item.year || "Tanpa Judul";
-const description=item.content || item.description || item.section || "";
+const title=item.title||item.name||item.year||"Tanpa Judul";
+const description=item.content||item.description||item.section||"";
 const published=item.is_published===true;
 
 return `
@@ -606,39 +623,6 @@ if(!configs[type])return;
 editorType=type;
 editorItem=item?{...item}:null;
 
-const config=configs[type];
-
-$("modalTitle").textContent=item
-?"Edit "+config.title
-:config.button;
-
-$("modalFields").innerHTML=config.fields.map(f=>
-field(f.name,f.label,item?.[f.name] ?? "",f.type || "text",!!f.required)
-).join("")+`
-<label class="check-row">
-<input type="checkbox" name="is_published" ${item?.is_published===true?"checked":""}>
-Publikasikan data
-</label>`;
-
-$("modalWrap").classList.remove("hidden");
-
-  
-}
-
-function closeEditor(){
-$("modalWrap").classList.add("hidden");
-$("editorForm").reset();
-$("modalFields").innerHTML="";
-editorType="";
-editorItem=null;
-}
-
-async function saveEditor(event){
-event.preventDefault();
-
-if(busy || !configs[editorType])return;
-
-const type=editorType;
 const config=configs[type];
 const form=$("editorForm");
 const formData=new FormData(form);
