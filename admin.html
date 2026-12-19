@@ -1,1 +1,1139 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>GFS | Admin Portal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --bg:#0b1220;
+  --surface:#111c2e;
+  --surface2:#17243a;
+  --line:#293950;
+  --text:#edf2f8;
+  --muted:#91a0b5;
+  --gold:#d9b66d;
+  --gold-light:#f0d99f;
+  --green:#65c99a;
+  --red:#e87979;
+  --radius:14px;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Manrope',sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+#topLoader{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:3px;
+  z-index:99999;
+  overflow:hidden;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .2s;
+}
+#topLoader.active{opacity:1}
+#topLoader::after{
+  content:"";
+  position:absolute;
+  height:100%;
+  width:32%;
+  left:-35%;
+  top:0;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--gold-light),transparent);
+  animation:loaderSlide 1.15s ease-in-out infinite;
+}
+@keyframes loaderSlide{
+  0%{left:-35%}
+  100%{left:110%}
+}
+
+.login-screen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:22px;
+  background:radial-gradient(circle at 50% 10%,#26344c 0,transparent 42%),var(--bg);
+}
+.login-card{
+  width:100%;
+  max-width:420px;
+  padding:34px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:0 25px 80px #0005;
+}
+.brand-mark{
+  width:52px;
+  height:52px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--gold-light),#a98037);
+  color:#172033;
+  font-size:20px;
+  font-weight:800;
+}
+.login-card .brand-mark{margin-bottom:24px}
+.login-card h1{
+  font-size:27px;
+  letter-spacing:-1px;
+  margin:0 0 8px;
+}
+.subtitle{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+}
+.field{margin-top:18px}
+.field label{
+  display:block;
+  font-size:12px;
+  color:#bac5d4;
+  margin-bottom:8px;
+  font-weight:700;
+}
+.field input,.field textarea,.field select{
+  width:100%;
+  border:1px solid var(--line);
+  background:#0c1626;
+  color:var(--text);
+  padding:12px 13px;
+  border-radius:9px;
+  outline:none;
+}
+.field textarea{min-height:105px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{
+  border-color:var(--gold);
+}
+.field input[type="checkbox"]{
+  width:auto;
+  accent-color:var(--gold);
+}
+.check-field{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-top:17px;
+  color:#c6d0df;
+  font-size:12px;
+}
+.btn{
+  border:0;
+  border-radius:9px;
+  padding:11px 15px;
+  font-weight:800;
+  font-size:12px;
+  transition:.2s;
+}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--gold);color:#172033}
+.btn-primary:hover{background:var(--gold-light)}
+.btn-secondary{
+  background:var(--surface2);
+  color:var(--text);
+  border:1px solid var(--line);
+}
+.btn-danger{background:#512b35;color:#ffc0c0}
+.btn-small{padding:8px 10px;font-size:11px}
+.login-submit{width:100%;margin-top:22px;padding:13px}
+.status{
+  min-height:20px;
+  color:var(--red);
+  font-size:11px;
+  margin-top:13px;
+  line-height:1.6;
+}
+
+.layout{min-height:100vh}
+.sidebar{
+  position:fixed;
+  inset:0 auto 0 0;
+  width:245px;
+  background:#0e192a;
+  border-right:1px solid var(--line);
+  padding:22px 16px;
+  display:flex;
+  flex-direction:column;
+  z-index:20;
+  transition:transform .25s;
+}
+.side-brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:0 8px 24px;
+  border-bottom:1px solid var(--line);
+}
+.side-brand .brand-mark{
+  width:43px;
+  height:43px;
+  border-radius:11px;
+}
+.side-brand strong{display:block;font-size:14px}
+.side-brand small{color:var(--muted);font-size:9px;letter-spacing:1.4px}
+.nav-label{
+  color:#718198;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  padding:23px 10px 9px;
+}
+.nav-button{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  text-align:left;
+  padding:11px;
+  margin:3px 0;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:#a9b6c8;
+  font-size:12px;
+  font-weight:700;
+}
+.nav-button:hover,.nav-button.active{
+  background:#1c2b41;
+  color:var(--gold-light);
+}
+.nav-icon{width:19px;text-align:center;font-size:15px}
+.sidebar-bottom{margin-top:auto}
+.admin-label{
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  margin-bottom:12px;
+}
+.admin-label small{display:block;color:var(--muted);font-size:9px}
+.admin-label strong{font-size:11px}
+.main{margin-left:245px;min-height:100vh}
+.topbar{
+  height:70px;
+  padding:0 30px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--line);
+  background:#0e192a;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.topbar h2{font-size:15px;margin:0;font-weight:800}
+.topbar small{color:var(--muted);font-size:10px}
+.top-actions{display:flex;align-items:center;gap:9px}
+.menu-toggle{
+  display:none;
+  border:1px solid var(--line);
+  color:var(--text);
+  background:var(--surface2);
+  border-radius:8px;
+  padding:8px 10px;
+}
+.content-area{max-width:1450px;padding:30px}
+.page-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:24px;
+}
+.page-heading h1{font-size:22px;margin:0 0 5px;letter-spacing:-.7px}
+.page-heading p{font-size:11px;color:var(--muted);margin:0}
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:23px;
+}
+.stat-card{
+  padding:19px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+}
+.stat-card small{color:var(--muted);font-size:10px}
+.stat-card strong{display:block;font-size:26px;margin-top:10px}
+.stat-card span{font-size:10px;color:var(--gold)}
+.panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:20px;
+  margin-bottom:18px;
+}
+.panel-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:17px;
+}
+.panel-header h3{font-size:13px;margin:0}
+.panel-header p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.data-list{display:grid;gap:10px}
+.data-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:13px;
+  background:#0d1727;
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+.data-info{min-width:0}
+.data-info strong{
+  display:block;
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+.data-info small{color:var(--muted);font-size:10px}
+.data-actions{display:flex;gap:6px;flex-shrink:0}
+.empty-state{
+  text-align:center;
+  padding:35px 15px;
+  color:var(--muted);
+  font-size:12px;
+}
+.badge-status{
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:20px;
+  font-size:9px;
+  font-weight:800;
+}
+.published{background:#153b31;color:#80dfb4}
+.unpublished{background:#3c3030;color:#e8a3a3}
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 16px;
+}
+.form-grid .full{grid-column:1/-1}
+.form-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:9px;
+  margin-top:22px;
+}
+.modal-wrap{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:#0009;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.modal{
+  width:100%;
+  max-width:600px;
+  max-height:90vh;
+  overflow:auto;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:22px;
+}
+.modal-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+.modal-header h3{font-size:16px;margin:0}
+.close-button{
+  background:transparent;
+  color:var(--muted);
+  border:0;
+  font-size:22px;
+}
+.toast{
+  position:fixed;
+  bottom:22px;
+  right:22px;
+  z-index:200;
+  max-width:calc(100% - 44px);
+  padding:13px 17px;
+  background:#1b2a40;
+  border:1px solid var(--line);
+  border-radius:10px;
+  box-shadow:0 10px 30px #0005;
+  font-size:11px;
+  opacity:0;
+  transform:translateY(10px);
+  pointer-events:none;
+  transition:.25s;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.error{border-color:#9a5151}
+.mobile-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#0008;
+  z-index:15;
+}
+.mobile-overlay.show{display:block}
+
+@media(max-width:1050px){
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .topbar{height:64px;padding:0 15px}
+  .menu-toggle{display:block}
+  .content-area{padding:20px 15px}
+  .page-heading h1{font-size:19px}
+  .stats-grid{gap:9px}
+  .stat-card{padding:14px}
+  .stat-card strong{font-size:22px}
+  .panel{padding:15px}
+  .data-item{align-items:flex-start;flex-direction:column}
+  .data-actions{width:100%;justify-content:flex-end}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .full{grid-column:auto}
+  .login-card{padding:26px}
+}
+</style>
+</head>
+<body>
+
+<div id="topLoader"></div>
+
+<section id="loginScreen" class="login-screen">
+  <form id="loginForm" class="login-card">
+    <div class="brand-mark">GFS</div>
+    <h1>Admin Portal</h1>
+    <p class="subtitle">Global Fiction State · Management System<br>Masuk untuk mengelola platform GFS.</p>
+    <div class="field">
+      <label for="password">ADMIN PASSWORD</label>
+      <input id="password" type="password" placeholder="Masukkan kata sandi admin" autocomplete="current-password" required>
+    </div>
+    <button id="loginButton" class="btn btn-primary login-submit" type="submit">Masuk ke Portal →</button>
+    <div id="loginStatus" class="status"></div>
+  </form>
+</section>
+
+<div id="dashboard" class="layout hidden">
+  <div id="mobileOverlay" class="mobile-overlay"></div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="side-brand">
+      <div class="brand-mark">GFS</div>
+      <div>
+        <strong>GFS ADMIN</strong>
+        <small>CONTROL CENTER</small>
+      </div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+    <button class="nav-button active" data-page="overview"><span class="nav-icon">◈</span> Overview</button>
+    <button class="nav-button" data-page="settings"><span class="nav-icon">⚙</span> Pengaturan</button>
+    <button class="nav-button" data-page="identity"><span class="nav-icon">◇</span> Identitas Situs</button>
+
+    <div class="nav-label">CONTENT MANAGEMENT</div>
+    <button class="nav-button" data-page="content"><span class="nav-icon">▤</span> Konten</button>
+    <button class="nav-button" data-page="timeline"><span class="nav-icon">◷</span> Timeline</button>
+    <button class="nav-button" data-page="news"><span class="nav-icon">▧</span> Berita</button>
+    <button class="nav-button" data-page="alliances"><span class="nav-icon">♧</span> Aliansi</button>
+
+    <div class="sidebar-bottom">
+      <div class="admin-label">
+        <small>SESSION STATUS</small>
+        <strong>● Admin Authenticated</strong>
+      </div>
+      <button id="logoutButton" class="nav-button"><span class="nav-icon">↪</span> Keluar</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="menuToggle" class="menu-toggle" type="button">☰</button>
+        <div>
+          <h2 id="topTitle">Overview</h2>
+          <small>Global Fiction State Administration</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span style="font-size:10px;color:var(--green)">● Connected</span>
+      </div>
+    </header>
+
+    <section id="pageContent" class="content-area"></section>
+  </main>
+</div>
+
+<div id="modalWrap" class="modal-wrap hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Tambah Data</h3>
+      <button id="modalClose" class="close-button" type="button">×</button>
+    </div>
+    <form id="editorForm">
+      <div id="editorFields" class="form-grid"></div>
+      <div class="form-actions">
+        <button id="modalCancel" class="btn btn-secondary" type="button">Batal</button>
+        <button id="modalSave" class="btn btn-primary" type="submit">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const SUPABASE_URL="https://atqnjybtwsyrchxscofv.supabase.co";
+const SUPABASE_KEY="sb_publishable_5ScjrvvK5vLMduRLP40YJg_QI1KO6Dd";
+const API_URL=SUPABASE_URL+"/functions/v1/smart-handler";
+
+let token=sessionStorage.getItem("gfs_admin_token")||"";
+let busy=false;
+let loadingCount=0;
+let currentPage="overview";
+let editorType="";
+let editorItem=null;
+
+const state={
+  settings:{},
+  content:[],
+  timeline:[],
+  news:[],
+  alliances:[]
+};
+
+const pageNames={
+  overview:"Overview",
+  settings:"Pengaturan",
+  identity:"Identitas Situs",
+  content:"Manajemen Konten",
+  timeline:"Timeline",
+  news:"Berita",
+  alliances:"Aliansi"
+};
+
+const configs={
+  content:{
+    title:"Konten",
+    action:"save_content",
+    remove:"delete_content",
+    fields:[
+      {name:"section",label:"Bagian / Section",type:"text",required:true},
+      {name:"title",label:"Judul",type:"text",required:true},
+      {name:"content",label:"Isi Konten",type:"textarea"},
+      {name:"image_url",label:"URL Gambar",type:"url"},
+      {name:"is_published",label:"Publikasikan",type:"checkbox"}
+    ]
+  },
+  timeline:{
+    title:"Timeline",
+    action:"save_timeline",
+    remove:"delete_timeline",
+    fields:[
+      {name:"year",label:"Tahun",type:"text",required:true},
+      {name:"title",label:"Judul Peristiwa",type:"text",required:true},
+      {name:"description",label:"Deskripsi",type:"textarea"},
+      {name:"is_published",label:"Publikasikan",type:"checkbox"}
+    ]
+  },
+  news:{
+    title:"Berita",
+    action:"save_news",
+    remove:"delete_news",
+    fields:[
+      {name:"title",label:"Judul Berita",type:"text",required:true},
+      {name:"content",label:"Isi Berita",type:"textarea",required:true},
+      {name:"image_url",label:"URL Gambar",type:"url"},
+      {name:"is_published",label:"Publikasikan",type:"checkbox"}
+    ]
+  },
+  alliances:{
+    title:"Aliansi",
+    action:"save_alliances",
+    remove:"delete_alliances",
+    fields:[
+      {name:"name",label:"Nama Aliansi",type:"text",required:true},
+      {name:"description",label:"Deskripsi",type:"textarea"},
+      {name:"link",label:"Link",type:"url"},
+      {name:"logo_url",label:"URL Logo",type:"url"},
+      {name:"is_published",label:"Publikasikan",type:"checkbox"}
+    ]
+  }
+};
+
+const $=id=>document.getElementById(id);
+
+function startLoading(){
+  loadingCount++;
+  $("topLoader").classList.add("active");
+}
+
+function stopLoading(){
+  loadingCount=Math.max(0,loadingCount-1);
+  if(loadingCount===0){
+    $("topLoader").classList.remove("active");
+  }
+}
+
+function notify(message,error=false){
+  const toast=$("toast");
+  toast.textContent=message;
+  toast.classList.toggle("error",error);
+  toast.classList.add("show");
+  clearTimeout(notify.timer);
+  notify.timer=setTimeout(()=>toast.classList.remove("show"),3500);
+}
+
+async function request(payload){
+  startLoading();
+
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),20000);
+
+  try{
+    const headers={
+      "Content-Type":"application/json",
+      "apikey":SUPABASE_KEY
+    };
+
+    if(payload.token){
+      headers.Authorization="Bearer "+payload.token;
+    }
+
+    const response=await fetch(API_URL,{
+      method:"POST",
+      headers,
+      body:JSON.stringify(payload),
+      signal:controller.signal
+    });
+
+    const result=await response.json().catch(()=>({
+      success:false,
+      message:"Respons server bukan JSON yang valid."
+    }));
+
+    if(!response.ok || result.success===false){
+      throw new Error(result.message||"Permintaan gagal ("+response.status+").");
+    }
+
+    return result;
+  }catch(error){
+    if(error.name==="AbortError"){
+      throw new Error("Permintaan terlalu lama. Periksa koneksi internet.");
+    }
+    throw error;
+  }finally{
+    clearTimeout(timeout);
+    stopLoading();
+  }
+}
+
+function api(action,data={}){
+  return request({
+    action,
+    token,
+    data
+  });
+}
+
+function showLogin(){
+  $("loginScreen").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+}
+
+function showDashboard(){
+  $("loginScreen").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+}
+
+async function login(event){
+  event.preventDefault();
+
+  if(busy)return;
+
+  const password=$("password").value;
+  const status=$("loginStatus");
+  const button=$("loginButton");
+
+  if(!password){
+    status.textContent="Kata sandi wajib diisi.";
+    return;
+  }
+
+  busy=true;
+  button.disabled=true;
+  button.textContent="Memeriksa...";
+  status.textContent="Menghubungkan ke server...";
+
+  try{
+    const result=await request({
+      action:"login",
+      password
+    });
+
+    if(!result.token){
+      throw new Error("Token tidak ditemukan dalam respons login.");
+    }
+
+    token=String(result.token);
+    sessionStorage.setItem("gfs_admin_token",token);
+
+    const verification=await api("verify");
+
+    if(verification.success!==true){
+      throw new Error("Verifikasi sesi gagal.");
+    }
+
+    showDashboard();
+    $("password").value="";
+    status.textContent="";
+
+    navigate("overview");
+
+    try{
+      await loadData();
+      render();
+      notify("Login berhasil. Data dashboard dimuat.");
+    }catch(error){
+      console.error("DATA LOAD ERROR:",error);
+      notify("Login berhasil, tetapi data gagal dimuat: "+error.message,true);
+    }
+
+  }catch(error){
+    console.error("LOGIN ERROR:",error);
+    token="";
+    sessionStorage.removeItem("gfs_admin_token");
+    status.textContent=error.message;
+    showLogin();
+  }finally{
+    busy=false;
+    button.disabled=false;
+    button.textContent="Masuk ke Portal →";
+  }
+}
+
+async function startApp(){
+  if(!token){
+    showLogin();
+    return;
+  }
+
+  const result=await api("verify");
+
+  if(result.success!==true){
+    throw new Error("Sesi admin tidak valid.");
+  }
+
+  showDashboard();
+  navigate("overview");
+
+  await loadData();
+  render();
+}
+
+async function init(){
+  if(!token){
+    showLogin();
+    return;
+  }
+
+  try{
+    await startApp();
+  }catch(error){
+    console.error("SESSION ERROR:",error);
+    token="";
+    sessionStorage.removeItem("gfs_admin_token");
+    showLogin();
+    $("loginStatus").textContent="Sesi tidak valid. Silakan login kembali.";
+  }
+}
+
+async function logout(){
+  if(busy)return;
+
+  const oldToken=token;
+  token="";
+
+  try{
+    await request({
+      action:"logout",
+      token:oldToken
+    });
+  }catch(error){
+    console.error("LOGOUT ERROR:",error);
+  }
+
+  sessionStorage.removeItem("gfs_admin_token");
+  showLogin();
+  $("loginStatus").textContent="";
+  notify("Kamu telah keluar dari portal.");
+}
+
+async function loadData(){
+  const result=await api("get_admin_data");
+
+  state.settings=result.settings||{};
+  state.content=Array.isArray(result.content)?result.content:[];
+  state.timeline=Array.isArray(result.timeline)?result.timeline:[];
+  state.news=Array.isArray(result.news)?result.news:[];
+  state.alliances=Array.isArray(result.alliances)?result.alliances:[];
+}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function navigate(page){
+  if(!pageNames[page])return;
+
+  currentPage=page;
+  $("topTitle").textContent=pageNames[page];
+
+  document.querySelectorAll(".nav-button[data-page]").forEach(button=>{
+    button.classList.toggle("active",button.dataset.page===page);
+  });
+
+  $("sidebar").classList.remove("open");
+  $("mobileOverlay").classList.remove("show");
+
+  render();
+}
+
+function statCard(label,value,caption){
+  return `
+    <div class="stat-card">
+      <small>${label}</small>
+      <strong>${value}</strong>
+      <span>${caption}</span>
+        </div>
+  `;
+}
+
+function renderOverview(){
+  const stats = [
+    {
+      label: "Total Konten",
+      value: data.content.length,
+      caption: "Konten website"
+    },
+    {
+      label: "Timeline",
+      value: data.timeline.length,
+      caption: "Data sejarah"
+    },
+    {
+      label: "Berita",
+      value: data.news.length,
+      caption: "Artikel berita"
+    },
+    {
+      label: "Aliansi",
+      value: data.alliances.length,
+      caption: "Kerja sama negara"
+    }
+  ];
+
+  return `
+    <div class="stats-grid">
+      ${stats.map(item =>
+        statCard(item.label, item.value, item.caption)
+      ).join("")}
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h3>Ringkasan Website</h3>
+          <span class="panel-label">GFS ADMIN</span>
+        </div>
+        <div class="panel-body">
+          <p>Selamat datang di GFS Admin Portal.</p>
+          <p>Kelola konten, timeline, berita, dan aliansi melalui panel ini.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h3>Status Sistem</h3>
+        </div>
+        <div class="panel-body">
+          <div class="status-row">
+            <span>Koneksi Admin</span>
+            <strong class="status-online">Terhubung</strong>
+          </div>
+          <div class="status-row">
+            <span>Database</span>
+            <strong class="status-online">Aktif</strong>
+          </div>
+          <div class="status-row">
+            <span>Sesi Admin</span>
+            <strong class="status-online">Valid</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+  `;
+    }function render(){
+  const page = currentPage || "overview";
+
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  const titles = {
+    overview: "Dashboard",
+    settings: "Pengaturan",
+    identity: "Identitas Website",
+    content: "Konten Website",
+    timeline: "Timeline",
+    news: "Berita",
+    alliances: "Aliansi"
+  };
+
+  $("pageTitle").textContent = titles[page] || "Dashboard";
+
+  if(page === "overview"){
+    $("pageContent").innerHTML = renderOverview();
+  }else if(page === "settings"){
+    $("pageContent").innerHTML = renderSettings();
+  }else if(page === "identity"){
+    $("pageContent").innerHTML = renderIdentity();
+  }else if(page === "content"){
+    $("pageContent").innerHTML = renderCollection("content");
+  }else if(page === "timeline"){
+    $("pageContent").innerHTML = renderCollection("timeline");
+  }else if(page === "news"){
+    $("pageContent").innerHTML = renderCollection("news");
+  }else if(page === "alliances"){
+    $("pageContent").innerHTML = renderCollection("alliances");
+  }
+
+  $("sidebar").classList.remove("open");
+  $("mobileOverlay").classList.remove("show");
+}
+
+function renderSettings(){
+  const settings = data.settings || {};
+
+  return `
+    <section class="panel">
+      <div class="panel-header">
+        <h3>Pengaturan Website</h3>
+      </div>
+      <form id="settingsForm" class="panel-body">
+        <label>WhatsApp URL</label>
+        <input name="whatsapp_url" value="${escapeHTML(settings.whatsapp_url || "")}" placeholder="https://chat.whatsapp.com/...">
+        <button class="btn-primary" type="submit">Simpan Pengaturan</button>
+      </form>
+    </section>
+  `;
+}
+
+function renderIdentity(){
+  const settings = data.settings || {};
+
+  return `
+    <section class="panel">
+      <div class="panel-header">
+        <h3>Identitas Website</h3>
+      </div>
+      <form id="identityForm" class="panel-body">
+        <label>Nama Website</label>
+        <input name="site_name" value="${escapeHTML(settings.site_name || "")}">
+
+        <label>Tagline</label>
+        <input name="tagline" value="${escapeHTML(settings.tagline || "")}">
+
+        <label>Logo URL</label>
+        <input name="logo_url" value="${escapeHTML(settings.logo_url || "")}">
+
+        <label>Favicon URL</label>
+        <input name="favicon_url" value="${escapeHTML(settings.favicon_url || "")}">
+
+        <button class="btn-primary" type="submit">Simpan Identitas</button>
+      </form>
+    </section>
+  `;
+}
+
+function renderCollection(type){
+  const config = configs[type];
+  const items = data[type] || [];
+
+  if(!config) return "";
+
+  return `
+    <section class="panel">
+      <div class="panel-header">
+        <h3>${config.title}</h3>
+        <button class="btn-primary" onclick="openEditor('${type}')">
+          + Tambah Data
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama / Judul</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${items.length ? items.map(item => `
+              <tr>
+                <td>${escapeHTML(item.title || item.name || item.year || "-")}</td>
+                <td>
+                  <span class="status-badge ${item.is_published ? "published" : "draft"}">
+                    ${item.is_published ? "Published" : "Draft"}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn-small" onclick="openEditor('${type}', '${item.id}')">Edit</button>
+                  <button class="btn-small danger" onclick="deleteItem('${type}', '${item.id}')">Hapus</button>
+                </td>
+              </tr>
+            `).join("") : `
+              <tr>
+                <td colspan="3" class="empty-state">Belum ada data.</td>
+              </tr>
+            `}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+document.addEventListener("click", event => {
+  const pageButton = event.target.closest("[data-page]");
+
+  if(pageButton){
+    currentPage = pageButton.dataset.page;
+    render();
+  }
+
+  if(event.target.closest("#menuToggle")){
+    $("sidebar").classList.toggle("open");
+    $("mobileOverlay").classList.toggle("show");
+  }
+
+  if(event.target.closest("#mobileOverlay")){
+    $("sidebar").classList.remove("open");
+    $("mobileOverlay").classList.remove("show");
+  }
+
+  if(event.target.closest("#modalClose") || event.target.closest("#modalCancel")){
+    $("modalWrap").classList.add("hidden");
+  }
+});
+
+document.addEventListener("submit", async event => {
+  if(event.target.id === "settingsForm"){
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.target).entries());
+
+    try{
+      await api("save_settings", values);
+      await loadData();
+      notify("Pengaturan berhasil disimpan");
+      render();
+    }catch(error){
+      notify(error.message, "error");
+    }
+  }
+
+  if(event.target.id === "identityForm"){
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.target).entries());
+
+    try{
+      await api("save_settings", values);
+      await loadData();
+      notify("Identitas berhasil diperbarui");
+      render();
+    }catch(error){
+      notify(error.message, "error");
+    }
+  }
+
+  if(event.target.id === "editorForm"){
+    event.preventDefault();
+    await saveEditor(event);
+  }
+});
+
+async function startDashboard(){
+  try{
+    await loadData();
+    $("loginScreen").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    render();
+  }catch(error){
+    notify(error.message, "error");
+  }
+}
+
+async function init(){
+  if(!token){
+    $("loginScreen").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+    return;
+  }
+
+  try{
+    await api("verify");
+    await startDashboard();
+  }catch(error){
+    sessionStorage.removeItem("gfs_admin_token");
+    token = "";
+    $("loginScreen").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+  }
+}
+
+init();
+</script>
+</body>
+</html>
